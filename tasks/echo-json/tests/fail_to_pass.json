@@ -1,0 +1,14 @@
+[
+ "tests/test_task_echo_json.py::test_custom_indent",
+ "tests/test_task_echo_json.py::test_dates_paths_uuids",
+ "tests/test_task_echo_json.py::test_defaults_sorted_indent_2",
+ "tests/test_task_echo_json.py::test_err_goes_to_stderr",
+ "tests/test_task_echo_json.py::test_file_argument",
+ "tests/test_task_echo_json.py::test_indent_none_is_compact",
+ "tests/test_task_echo_json.py::test_nested_unsupported_values_in_containers",
+ "tests/test_task_echo_json.py::test_options_are_keyword_only",
+ "tests/test_task_echo_json.py::test_sets_become_sorted_lists",
+ "tests/test_task_echo_json.py::test_sort_keys_false_keeps_order",
+ "tests/test_task_echo_json.py::test_unicode_is_not_escaped",
+ "tests/test_task_echo_json.py::test_unsupported_object_raises_and_prints_nothing"
+]

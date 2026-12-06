@@ -1,0 +1,9 @@
+{
+ "id": "group-default-command",
+ "title": "Default subcommand for groups",
+ "difficulty": "hard",
+ "tags": [
+  "group",
+  "invocation"
+ ]
+}

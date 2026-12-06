@@ -1,0 +1,55 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..afd96f5 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2999,6 +2999,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        conflicts_with: str | cabc.Iterable[str] = (),
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3028,6 +3029,13 @@ class Option(Parameter):
+         self.hide_input = hide_input
+         self.hidden = hidden
+ 
++        #: Names of parameters that must not be given on the command line
++        #: together with this option.
++        if isinstance(conflicts_with, str):
++            conflicts_with = (conflicts_with,)
++
++        self.conflicts_with: tuple[str, ...] = tuple(conflicts_with)
++
+         # Phase 2: flag-kind inference.
+         self.is_flag, self._flag_needs_value = self._infer_flag_kind(
+             is_flag, flag_value
+@@ -3251,6 +3259,28 @@ class Option(Parameter):
+             value = value()
+         return value
+ 
++    def handle_parse_result(
++        self, ctx: Context, opts: cabc.Mapping[str, t.Any], args: list[str]
++    ) -> tuple[t.Any, list[str]]:
++        if self.conflicts_with and self.name in opts:
++            for other_name in self.conflicts_with:
++                if other_name == self.name or other_name not in opts:
++                    continue
++
++                other = next(
++                    (p for p in ctx.command.params if p.name == other_name), None
++                )
++
++                if isinstance(other, Option):
++                    raise UsageError(
++                        _(
++                            "Option '{a}' is mutually exclusive with option '{b}'."
++                        ).format(a=self.opts[0], b=other.opts[0]),
++                        ctx=ctx,
++                    )
++
++        return super().handle_parse_result(ctx, opts, args)
++
+     def get_error_hint(self, ctx: Context | None) -> str:
+         result = super().get_error_hint(ctx)
+         if self.show_envvar and self.envvar:

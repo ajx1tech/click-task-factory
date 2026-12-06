@@ -1,0 +1,15 @@
+[
+ "tests/test_task_option_conflicts_with.py::test_conflict_is_usage_error[args0]",
+ "tests/test_task_option_conflicts_with.py::test_conflict_is_usage_error[args1]",
+ "tests/test_task_option_conflicts_with.py::test_conflicts_with_count_option",
+ "tests/test_task_option_conflicts_with.py::test_default_is_empty_tuple",
+ "tests/test_task_option_conflicts_with.py::test_list_is_stored_as_tuple",
+ "tests/test_task_option_conflicts_with.py::test_multiple_conflicts_are_all_checked",
+ "tests/test_task_option_conflicts_with.py::test_non_conflicting_usage_works[args0]",
+ "tests/test_task_option_conflicts_with.py::test_non_conflicting_usage_works[args1]",
+ "tests/test_task_option_conflicts_with.py::test_non_conflicting_usage_works[args2]",
+ "tests/test_task_option_conflicts_with.py::test_non_conflicting_usage_works[args3]",
+ "tests/test_task_option_conflicts_with.py::test_only_command_line_counts_not_environment",
+ "tests/test_task_option_conflicts_with.py::test_single_string_is_one_name",
+ "tests/test_task_option_conflicts_with.py::test_unknown_names_are_ignored"
+]

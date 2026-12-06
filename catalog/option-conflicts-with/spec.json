@@ -1,0 +1,9 @@
+{
+ "id": "option-conflicts-with",
+ "title": "Mutually exclusive options",
+ "difficulty": "medium",
+ "tags": [
+  "option",
+  "validation"
+ ]
+}

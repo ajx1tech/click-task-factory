@@ -1,0 +1,66 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..825a8b4 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -68,6 +68,7 @@ from .types import Tuple as Tuple
+ from .types import UNPROCESSED as UNPROCESSED
+ from .types import UUID as UUID
+ from .utils import echo as echo
++from .utils import echo_json as echo_json
+ from .utils import format_filename as format_filename
+ from .utils import get_app_dir as get_app_dir
+ from .utils import open_file as open_file
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..c25ca22 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -237,6 +237,49 @@ class _KeepOpenFile:
+         return iter(self._file)
+ 
+ 
++def echo_json(
++    obj: t.Any,
++    *,
++    indent: int | None = 2,
++    sort_keys: bool = True,
++    file: t.IO[t.Any] | None = None,
++    err: bool = False,
++    color: bool | None = None,
++) -> None:
++    """Print ``obj`` as JSON followed by a newline, using :func:`echo`.
++
++    ``datetime``, ``date`` and ``time`` values are written in ISO 8601 form,
++    paths and UUIDs as strings and sets as sorted lists. Any other value that
++    :mod:`json` cannot encode raises :exc:`TypeError`.
++    """
++    import datetime
++    import json
++    import pathlib
++    import uuid
++
++    def default(value: t.Any) -> t.Any:
++        if isinstance(value, (datetime.datetime, datetime.date, datetime.time)):
++            return value.isoformat()
++
++        if isinstance(value, (pathlib.PurePath, uuid.UUID)):
++            return str(value)
++
++        if isinstance(value, (set, frozenset)):
++            return sorted(value)
++
++        raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
++
++    text = json.dumps(
++        obj,
++        indent=indent,
++        sort_keys=sort_keys,
++        ensure_ascii=False,
++        default=default,
++        separators=(",", ":") if indent is None else None,
++    )
++    echo(text, file=file, err=err, color=color)
++
++
+ def echo(
+     message: object = None,
+     file: t.IO[t.Any] | None = None,

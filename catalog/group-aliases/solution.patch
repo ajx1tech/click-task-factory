@@ -1,0 +1,62 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..7cf6013 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1047,7 +1047,11 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        aliases: cabc.Iterable[str] = (),
+     ) -> None:
++        #: Alternative names under which a parent group can invoke this command.
++        self.aliases: tuple[str, ...] = tuple(aliases)
++
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+         #: with this information.  You should instead use the
+@@ -1960,7 +1964,16 @@ class Group(Command):
+         """Given a context and a command name, this returns a :class:`Command`
+         object if it exists or returns ``None``.
+         """
+-        return self.commands.get(cmd_name)
++        cmd = self.commands.get(cmd_name)
++
++        if cmd is not None:
++            return cmd
++
++        for candidate in self.commands.values():
++            if cmd_name in candidate.aliases:
++                return candidate
++
++        return None
+ 
+     def list_commands(self, ctx: Context) -> list[str]:
+         """Returns a list of subcommand names in the order they should appear."""
+@@ -1997,7 +2010,12 @@ class Group(Command):
+             rows = []
+             for subcommand, cmd in commands:
+                 help = cmd.get_short_help_str(limit)
+-                rows.append((subcommand, help))
++                label = subcommand
++
++                if cmd.aliases:
++                    label = f"{subcommand} ({', '.join(cmd.aliases)})"
++
++                rows.append((label, help))
+ 
+             if rows:
+                 with formatter.section(_("Commands")):
+@@ -2109,6 +2127,13 @@ class Group(Command):
+             if _split_opt(cmd_name)[0]:
+                 self.parse_args(ctx, args)
+             raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
++        if cmd is not None and cmd_name not in self.commands:
++            # Resolved through an alias, report the registered name.
++            for registered, candidate in self.commands.items():
++                if candidate is cmd:
++                    cmd_name = registered
++                    break
++
+         return cmd_name if cmd else None, cmd, args[1:]
+ 
+     def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:

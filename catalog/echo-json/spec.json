@@ -1,0 +1,9 @@
+{
+ "id": "echo-json",
+ "title": "echo_json output helper",
+ "difficulty": "easy",
+ "tags": [
+  "utils",
+  "serialization"
+ ]
+}

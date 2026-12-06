@@ -1,0 +1,12 @@
+[
+ "tests/test_task_group_default_command.py::test_attribute",
+ "tests/test_task_group_default_command.py::test_chain_is_rejected",
+ "tests/test_task_group_default_command.py::test_default_runs_without_args",
+ "tests/test_task_group_default_command.py::test_default_wins_with_invoke_without_command",
+ "tests/test_task_group_default_command.py::test_explicit_command_overrides_default",
+ "tests/test_task_group_default_command.py::test_group_options_still_apply",
+ "tests/test_task_group_default_command.py::test_help_does_not_run_default",
+ "tests/test_task_group_default_command.py::test_missing_default_command_is_reported",
+ "tests/test_task_group_default_command.py::test_unknown_command_is_still_an_error",
+ "tests/test_task_group_default_command.py::test_usage_marks_command_optional"
+]

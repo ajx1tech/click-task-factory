@@ -1,0 +1,111 @@
+name: Harbor Official Docker Validation
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Harbor (${{ matrix.task }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        task:
+          - duration-type
+          - option-conflicts-with
+          - group-aliases
+          - group-default-command
+          - echo-json
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Harbor 0.25.x
+        run: |
+          python -m pip install --upgrade pip
+          pip install 'harbor==0.25.*'
+          harbor --version
+
+      - name: Lint task (${{ matrix.task }})
+        run: harbor lint --ignore shared-verifier "tasks/${{ matrix.task }}"
+
+      - name: Run Harbor nop validation (${{ matrix.task }})
+        run: harbor run -p "tasks/${{ matrix.task }}" -a nop -k 1 -o "harbor_out/${{ matrix.task }}/nop" --no-delete -y
+
+      - name: Run Harbor oracle validation (${{ matrix.task }})
+        run: harbor run -p "tasks/${{ matrix.task }}" -a oracle -k 1 -o "harbor_out/${{ matrix.task }}/oracle" --no-delete -y
+
+      - name: Assert nop=0.0 and oracle=1.0 & write step summary
+        shell: python
+        run: |
+          import json, os, pathlib, sys
+
+          task = "${{ matrix.task }}"
+          out_root = pathlib.Path("harbor_out") / task
+
+          def extract_run(agent):
+              agent_dir = out_root / agent
+              result_files = sorted(agent_dir.rglob("result.json"))
+              reward = None
+              trial_result = None
+              for rf in result_files:
+                  data = json.loads(rf.read_text(encoding="utf-8"))
+                  vr = data.get("verifier_result") or {}
+                  rewards = vr.get("rewards") or {}
+                  if "reward" in rewards:
+                      reward = float(rewards["reward"])
+                      trial_result = rf
+                      break
+              if reward is None:
+                  reward_txts = sorted(agent_dir.rglob("reward.txt"))
+                  if reward_txts:
+                      reward = float(reward_txts[0].read_text(encoding="utf-8").strip())
+              return reward, trial_result, agent_dir
+
+          def dump_diagnostics(agent_dir):
+              for name in ("exception.txt", "trial.log", "oracle.txt", "test-stdout.txt", "test-stderr.txt", "pytest.log"):
+                  for f in sorted(agent_dir.rglob(name)):
+                      lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
+                      print(f"--- {f} (last 40 lines) ---")
+                      print("\n".join(lines[-40:]))
+
+          nop_reward, nop_rf, nop_dir = extract_run("nop")
+          oracle_reward, oracle_rf, oracle_dir = extract_run("oracle")
+          print(f"[{task}] nop={nop_reward} ({nop_rf}), oracle={oracle_reward} ({oracle_rf})")
+
+          nop_ok = nop_reward == 0.0
+          oracle_ok = oracle_reward == 1.0
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write(f"### Harbor v0.25 Validation — `{task}`\n\n")
+                  fh.write("| Task | Agent | Reward | Expected | Status |\n")
+                  fh.write("|---|---|---|---|---|\n")
+                  fh.write(f"| `{task}` | `nop` | `{nop_reward}` | `0.0` | {'PASS' if nop_ok else 'FAIL'} |\n")
+                  fh.write(f"| `{task}` | `oracle` | `{oracle_reward}` | `1.0` | {'PASS' if oracle_ok else 'FAIL'} |\n\n")
+
+          if not nop_ok:
+              print(f"ERROR: expected nop reward == 0.0 for {task}, got {nop_reward}", file=sys.stderr)
+              dump_diagnostics(nop_dir)
+          if not oracle_ok:
+              print(f"ERROR: expected oracle reward == 1.0 for {task}, got {oracle_reward}", file=sys.stderr)
+              dump_diagnostics(oracle_dir)
+
+          if not (nop_ok and oracle_ok):
+              sys.exit(1)
+
+      - name: Upload Harbor output artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harbor-out-${{ matrix.task }}
+          path: harbor_out/${{ matrix.task }}
+          if-no-files-found: warn

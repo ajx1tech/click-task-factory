@@ -1,0 +1,151 @@
+{
+ "validation": [
+  {
+   "id": "duration-type",
+   "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+   "nop": {
+    "reward": 0.0,
+    "f2p_total": 28,
+    "f2p_passed": 0,
+    "p2p_total": 2373,
+    "p2p_broken": [],
+    "p2p_broken_count": 0
+   },
+   "oracle": {
+    "reward": 1.0,
+    "f2p_total": 28,
+    "f2p_passed": 28,
+    "p2p_total": 2373,
+    "p2p_broken": [],
+    "p2p_broken_count": 0
+   },
+   "nop_ok": true,
+   "oracle_ok": true
+  },
+  {
+   "id": "echo-json",
+   "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+   "nop": {
+    "reward": 0.0,
+    "f2p_total": 12,
+    "f2p_passed": 0,
+    "p2p_total": 2373,
+    "p2p_broken": [],
+    "p2p_broken_count": 0
+   },
+   "oracle": {
+    "reward": 1.0,
+    "f2p_total": 12,
+    "f2p_passed": 12,
+    "p2p_total": 2373,
+    "p2p_broken": [],
+    "p2p_broken_count": 0
+   },
+   "nop_ok": true,
+   "oracle_ok": true
+  },
+  {
+   "id": "group-aliases",
+   "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+   "nop": {
+    "reward": 0.0,
+    "f2p_total": 10,
+    "f2p_passed": 0,
+    "p2p_total": 2374,
+    "p2p_broken": [],
+    "p2p_broken_count": 0
+   },
+   "oracle": {
+    "reward": 1.0,
+    "f2p_total": 10,
+    "f2p_passed": 10,
+    "p2p_total": 2374,
+    "p2p_broken": [],
+    "p2p_broken_count": 0
+   },
+   "nop_ok": true,
+   "oracle_ok": true
+  },
+  {
+   "id": "group-default-command",
+   "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+   "nop": {
+    "reward": 0.0,
+    "f2p_total": 10,
+    "f2p_passed": 0,
+    "p2p_total": 2374,
+    "p2p_broken": [],
+    "p2p_broken_count": 0
+   },
+   "oracle": {
+    "reward": 1.0,
+    "f2p_total": 10,
+    "f2p_passed": 10,
+    "p2p_total": 2374,
+    "p2p_broken": [],
+    "p2p_broken_count": 0
+   },
+   "nop_ok": true,
+   "oracle_ok": true
+  },
+  {
+   "id": "option-conflicts-with",
+   "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+   "nop": {
+    "reward": 0.0,
+    "f2p_total": 13,
+    "f2p_passed": 0,
+    "p2p_total": 2373,
+    "p2p_broken": [],
+    "p2p_broken_count": 0
+   },
+   "oracle": {
+    "reward": 1.0,
+    "f2p_total": 13,
+    "f2p_passed": 13,
+    "p2p_total": 2373,
+    "p2p_broken": [],
+    "p2p_broken_count": 0
+   },
+   "nop_ok": true,
+   "oracle_ok": true
+  }
+ ],
+ "mutation": [
+  {
+   "id": "duration-type",
+   "mutants": 15,
+   "killed": 15,
+   "score": 1.0,
+   "survived": []
+  },
+  {
+   "id": "echo-json",
+   "mutants": 5,
+   "killed": 5,
+   "score": 1.0,
+   "survived": []
+  },
+  {
+   "id": "group-aliases",
+   "mutants": 5,
+   "killed": 5,
+   "score": 1.0,
+   "survived": []
+  },
+  {
+   "id": "group-default-command",
+   "mutants": 10,
+   "killed": 10,
+   "score": 1.0,
+   "survived": []
+  },
+  {
+   "id": "option-conflicts-with",
+   "mutants": 7,
+   "killed": 7,
+   "score": 1.0,
+   "survived": []
+  }
+ ]
+}
