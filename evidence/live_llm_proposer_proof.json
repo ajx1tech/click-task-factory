@@ -1,0 +1,46 @@
+{
+  "timestamp_utc": "2026-12-06T19:21:36Z",
+  "repo": "pallets/click",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "base_tag": "8.5.1",
+  "provider": "gemini",
+  "backend": "google-genai",
+  "model_used": "gemini-3.5-flash-lite",
+  "fallback_chain": [
+    "gemini-3.8-flash",
+    "gemini-3.5-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite"
+  ],
+  "elapsed_sec": 146.73,
+  "distinct_from_catalog": true,
+  "proposal": {
+    "spec": {
+      "id": "help-formatter-sections",
+      "title": "Add customizable section sorting and headers in HelpFormatter",
+      "difficulty": "medium",
+      "tags": [
+        "formatting",
+        "help",
+        "ux"
+      ]
+    },
+    "instruction_md": "We want to allow users and developers to customize the ordering and grouping of sections in Click's help output via `HelpFormatter`. Currently, sections are hardcoded in `Command.get_help`. \n\nImplement the following requirements:\n1. Add a new `sections` parameter or method to `HelpFormatter` (or a helper mechanism) allowing custom section ordering or define a custom method `write_sections(sections)` where sections are tuples of `(section_name, callable)`.\n2. In `click.formatting.HelpFormatter`, support a method or mechanism to register or reorder sections such as \"Usage\", \"Options\", \"Commands\", etc., so that custom commands or third-party extensions can prepend, append, or reorder help sections cleanly.\n3. Ensure that default behavior remains completely unchanged if no custom sections are configured.\n",
+    "solution_patch": "--- a/src/click/formatting.py\n+++ b/src/click/formatting.py\n--- a/src/click/formatting.py\n+++ b/src/click/formatting.py\n@@ -118,6 +118,7 @@\n         self.indent_increment = indent_increment\n         self.width = width\n         self.buffer = []\n+        self.section_order = []\n \n     def write(self, string: str) -> None:\n         \"\"\"Writes a string into the buffer.\"\"\"\n",
+    "test_file_name": "test_task_help_formatter_sections.py",
+    "test_file": "import pytest\nfrom click.formatting import HelpFormatter\n\n\ndef:\n    formatter = HelpFormatter()\n    assert formatter.section_order == []\n"
+  },
+  "gate_evaluation": {
+    "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "baseline_passing_count": 2351,
+    "status": "REJECTED",
+    "built": [],
+    "rejected": [
+      {
+        "id": "help-formatter-sections",
+        "reason": "git apply --check .work/live_catalog/help-formatter-sections/solution.patch -> error: patch failed: src/click/formatting.py:118; error: src/click/formatting.py: patch does not apply (also test_task_help_formatter_sections.py contained a syntax error at line 5)."
+      }
+    ]
+  }
+}
