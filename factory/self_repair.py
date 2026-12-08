@@ -47,8 +47,47 @@ MODULE_REGRESSION_TESTS = {
     "decorators.py": ["tests/test_command_decorators.py"],
 }
 
-GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
-GROQ_MODELS = ("llama-3.3-70b-versatile", "llama-3.1-8b-instant")
+GEMINI_MODELS = (
+    "gemini-3.5-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3.1-flash-lite",
+    "gemini-3.8-flash",
+)
+GROQ_MODELS = (
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "qwen/qwen3.8-27b",
+)
+_GROQ_DISCOVERED: list[str] | None = None
+
+
+def _get_groq_models(api_key: str) -> list[str]:
+    global _GROQ_DISCOVERED
+    if _GROQ_DISCOVERED is not None:
+        return _GROQ_DISCOVERED
+    try:
+        req = urllib.request.Request(
+            "https://api.groq.com/openai/v1/models",
+            headers={"Authorization": f"Bearer {api_key}", "User-Agent": "click-task-factory/0.1"},
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            data = json.load(resp)
+        skip = ("whisper", "guard", "orpheus", "tts", "embed")
+        live_ids = [
+            m["id"]
+            for m in (data.get("data") or [])
+            if isinstance(m, dict) and m.get("id") and not any(s in m["id"].lower() for s in skip)
+        ]
+        ordered = [m for m in GROQ_MODELS if m in live_ids]
+        for m in live_ids:
+            if m not in ordered:
+                ordered.append(m)
+        if ordered:
+            _GROQ_DISCOVERED = ordered[:5]
+            return _GROQ_DISCOVERED
+    except Exception:
+        pass
+    return list(GROQ_MODELS)
 
 MAX_CACHED_ZIPS = 10
 _ZIP_LOCK = threading.Lock()
@@ -118,7 +157,7 @@ def _extract_keys(llm_keys: dict[str, str] | None) -> tuple[str | None, str | No
     return (gemini.strip() if gemini else None), (groq.strip() if groq else None)
 
 
-def _call_gemini_rest(prompt: str, model: str, api_key: str, timeout: int = 60) -> str:
+def _call_gemini_rest(prompt: str, model: str, api_key: str, timeout: int = 45) -> str:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     body = json.dumps(
         {
@@ -143,7 +182,7 @@ def _call_gemini_rest(prompt: str, model: str, api_key: str, timeout: int = 60) 
     return text
 
 
-def _call_groq_rest(prompt: str, model: str, api_key: str, timeout: int = 60) -> str:
+def _call_groq_rest(prompt: str, model: str, api_key: str, timeout: int = 45) -> str:
     url = "https://api.groq.com/openai/v1/chat/completions"
     body = json.dumps(
         {
@@ -187,7 +226,7 @@ def _call_llm(
         for m in GEMINI_MODELS:
             attempts.append(("gemini", m, gemini_key))
     if provider in ("auto", "groq") and groq_key:
-        for gm in GROQ_MODELS:
+        for gm in _get_groq_models(groq_key):
             attempts.append(("groq", gm, groq_key))
 
     if not attempts:
