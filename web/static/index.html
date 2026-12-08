@@ -1,63 +1,512 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Click Task Factory · Evaluation Workbench</title>
-<style>
-:root{--bg:#0b0f14;--pn:#121820;--bd:#243040;--tx:#d7e0ea;--mu:#8393a7;--g:#34d399;--a:#fbbf24;--c:#22d3ee;--r:#f87171}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,sans-serif}
-header{padding:14px 22px;border-bottom:1px solid var(--bd);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
-h1{font-size:17px;margin:0 12px 0 0}.k{background:var(--pn);border:1px solid var(--bd);border-radius:6px;padding:4px 10px;font-size:12px;color:var(--mu)}
-.k b{color:var(--g)}nav{display:flex;gap:4px;padding:10px 22px;border-bottom:1px solid var(--bd)}
-nav button{background:none;border:0;color:var(--mu);padding:8px 14px;cursor:pointer;border-radius:6px;font-size:14px}nav button.on{background:var(--pn);color:var(--c)}
-main{padding:20px 22px;max-width:1150px;margin:auto}section{display:none}section.on{display:block}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd)}th{color:var(--mu);font-weight:500}
-.btn{background:var(--pn);color:var(--tx);border:1px solid var(--bd);padding:7px 14px;border-radius:6px;cursor:pointer;margin:0 6px 6px 0}.btn:hover{border-color:var(--c)}.btn:disabled{opacity:.5}
-pre,textarea{background:#070a0e;border:1px solid var(--bd);border-radius:6px;padding:12px;color:#c9d6e3;font:12px/1.5 ui-monospace,Menlo,monospace;overflow:auto;max-height:340px;white-space:pre-wrap;width:100%}
-textarea{height:220px}select{background:var(--pn);color:var(--tx);border:1px solid var(--bd);padding:7px;border-radius:6px}
-.big{font-size:40px;font-weight:700}.ok{color:var(--g)}.bad{color:var(--r)}.mid{color:var(--a)}.mu{color:var(--mu)}
-.sp{display:inline-block;width:12px;height:12px;border:2px solid var(--c);border-top-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px}@keyframes s{to{transform:rotate(360deg)}}
-a{color:var(--c)}.row{display:flex;gap:16px;flex-wrap:wrap}.row>div{flex:1;min-width:300px}
-</style></head><body>
-<header><h1>🏭 Click Task Factory</h1><span class="k">repo <b>pallets/click 8.5.1</b></span><span class="k">base <b id="bc">…</b></span>
-<span class="k">Harbor schema <b>1.4</b></span><span class="k">Docker CI <b>5/5 PASS</b></span><span class="k">mutants killed <b>42/42</b></span><span class="k" id="st">container …</span></header>
-<nav id="nav"></nav>
-<main>
-<section id="t0"><p class="mu">Every number below is produced by running real tests. Nothing on this page is mocked: the Runner and Grader tabs execute <code>git worktree</code> + pytest + <code>tests/grade.py</code> live in this container.</p>
-<table id="tbl"><tr><th>task</th><th>feature tests</th><th>regression tests</th><th>mutants killed</th><th>difficulty</th></tr></table>
-<p>Official Harbor 0.25.0 Docker CI: <span id="ci"></span></p></section>
-<section id="t1"><select id="sel"></select> <button class="btn" onclick="run('nop')">Run nop (expect 0.0)</button><button class="btn" onclick="run('oracle')">Run oracle (expect 1.0)</button><button class="btn" onclick="run('mutate')">Run mutation attack</button><a class="btn" id="dl" style="text-decoration:none">Download Harbor .zip</a>
-<div id="out" class="mu">Pick a task and run a check. Full-suite runs take ~10 s.</div>
-<h3>Task files</h3><select id="fsel"></select><pre id="fview"></pre></section>
-<section id="t2"><p class="mu">Grade any candidate patch with the real Harbor reward rule (0.0 if a regression fails, else share of passing feature tests). Patches may only touch <code>src/</code>.</p>
-<select id="ssel"></select><button class="btn" onclick="preset('nop')">Empty patch</button><button class="btn" onclick="preset('buggy')">Buggy patch</button><button class="btn" onclick="preset('oracle')">Reference patch</button>
-<div id="plabel" class="mu"></div><textarea id="patch" spellcheck="false" placeholder="unified diff against base commit"></textarea><br><button class="btn" onclick="evalp()">Evaluate</button>
-<div id="sout"></div></section>
-<section id="t3"><div class="row"><div><h3>Pipeline</h3><pre>pinned repo @ base_commit
-  → analyze public API
-  → propose (catalog or LLM)
-  → GATE: patch applies · feature tests FAIL at base
-          pass with patch · 0 regressions (flake-filtered)
-  → package (Harbor folder)
-  → nop = 0.0 / oracle = 1.0  (local + Docker CI)
-  → mutation testing</pre></div><div><h3>Honest scope</h3><pre>• Live in this app: inspect, nop, oracle, mutation, patch grader.
-• LLM proposer exists in factory/propose.py (CLI: python -m factory propose);
-  in-browser generation is the next milestone.
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Click Task Factory · Evaluation Workbench</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --pn: #121820;
+      --bd: #243040;
+      --tx: #d7e0ea;
+      --mu: #8393a7;
+      --g: #34d399;
+      --a: #fbbf24;
+      --c: #22d3ee;
+      --r: #f87171
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--tx);
+      font: 14px/1.5 system-ui, sans-serif
+    }
+
+    header {
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--bd);
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center
+    }
+
+    h1 {
+      font-size: 17px;
+      margin: 0 12px 0 0
+    }
+
+    .k {
+      background: var(--pn);
+      border: 1px solid var(--bd);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      color: var(--mu)
+    }
+
+    .k b {
+      color: var(--g)
+    }
+
+    nav {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      padding: 10px 22px;
+      border-bottom: 1px solid var(--bd)
+    }
+
+    nav button {
+      background: none;
+      border: 0;
+      color: var(--mu);
+      padding: 8px 14px;
+      cursor: pointer;
+      border-radius: 6px;
+      font-size: 14px
+    }
+
+    nav button.on {
+      background: var(--pn);
+      color: var(--c)
+    }
+
+    main {
+      padding: 20px 22px;
+      max-width: 1150px;
+      margin: auto
+    }
+
+    section {
+      display: none
+    }
+
+    section.on {
+      display: block
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--bd)
+    }
+
+    th {
+      color: var(--mu);
+      font-weight: 500
+    }
+
+    .btn {
+      background: var(--pn);
+      color: var(--tx);
+      border: 1px solid var(--bd);
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 0 6px 6px 0;
+      display: inline-block;
+      text-decoration: none;
+      font-size: 13px
+    }
+
+    .btn:hover {
+      border-color: var(--c)
+    }
+
+    .btn:disabled {
+      opacity: .5;
+      cursor: not-allowed
+    }
+
+    .btn.primary {
+      border-color: var(--c);
+      color: var(--c);
+      font-weight: 600
+    }
+
+    pre,
+    textarea {
+      background: #070a0e;
+      border: 1px solid var(--bd);
+      border-radius: 6px;
+      padding: 12px;
+      color: #c9d6e3;
+      font: 12px/1.5 ui-monospace, Menlo, monospace;
+      overflow: auto;
+      max-height: 340px;
+      white-space: pre-wrap;
+      width: 100%
+    }
+
+    textarea {
+      height: 220px
+    }
+
+    select,
+    input[type=text],
+    input[type=password] {
+      background: var(--pn);
+      color: var(--tx);
+      border: 1px solid var(--bd);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 13px
+    }
+
+    input[type=text],
+    input[type=password] {
+      width: 100%;
+      max-width: 520px
+    }
+
+    .big {
+      font-size: 40px;
+      font-weight: 700
+    }
+
+    .ok {
+      color: var(--g)
+    }
+
+    .bad {
+      color: var(--r)
+    }
+
+    .mid {
+      color: var(--a)
+    }
+
+    .mu {
+      color: var(--mu)
+    }
+
+    .sp {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--c);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: s .7s linear infinite;
+      vertical-align: -2px
+    }
+
+    @keyframes s {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    a {
+      color: var(--c)
+    }
+
+    .row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap
+    }
+
+    .row>div {
+      flex: 1;
+      min-width: 300px
+    }
+
+    .card {
+      background: var(--pn);
+      border: 1px solid var(--bd);
+      border-radius: 8px;
+      padding: 14px;
+      margin: 12px 0
+    }
+
+    .ctrl {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px
+    }
+
+    .lbl {
+      display: block;
+      font-size: 12px;
+      color: var(--mu);
+      margin-bottom: 4px
+    }
+
+    .presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 8px 0 12px
+    }
+
+    .chip {
+      background: #0d141d;
+      border: 1px solid var(--bd);
+      color: var(--tx);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      cursor: pointer
+    }
+
+    .chip:hover {
+      border-color: var(--c);
+      color: var(--c)
+    }
+
+    .trace-step {
+      border-left: 3px solid var(--bd);
+      padding: 8px 12px;
+      margin: 8px 0;
+      background: #0a0f15;
+      border-radius: 0 6px 6px 0
+    }
+
+    .trace-step.ok-step {
+      border-left-color: var(--g)
+    }
+
+    .trace-step.bad-step {
+      border-left-color: var(--r)
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-right: 6px
+    }
+
+    .badge.ok {
+      background: rgba(52, 211, 153, .15);
+      color: var(--g)
+    }
+
+    .badge.bad {
+      background: rgba(248, 113, 113, .15);
+      color: var(--r)
+    }
+
+    .badge.info {
+      background: rgba(34, 211, 238, .12);
+      color: var(--c)
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>🏭 Click Task Factory</h1><span class="k">repo <b>pallets/click 8.5.1</b></span><span class="k">base <b
+        id="bc">…</b></span>
+    <span class="k">Harbor schema <b>1.4</b></span><span class="k">Docker CI <b>5/5 PASS</b></span><span
+      class="k">mutants killed <b>42/42</b></span><span class="k" id="st">container …</span>
+  </header>
+  <nav id="nav"></nav>
+  <main>
+    <section id="t0">
+      <p class="mu">Every number below is produced by running real tests. Nothing on this page is mocked: the Runner,
+        Grader, and Live Task Factory tabs execute <code>git worktree</code> + pytest + <code>tests/grade.py</code> live
+        in this container.</p>
+      <table id="tbl">
+        <tr>
+          <th>task</th>
+          <th>feature tests</th>
+          <th>regression tests</th>
+          <th>mutants killed</th>
+          <th>difficulty</th>
+        </tr>
+      </table>
+      <p>Official Harbor 0.25.0 Docker CI: <span id="ci"></span></p>
+    </section>
+    <section id="t1"><select id="sel"></select> <button class="btn" onclick="run('nop')">Run nop (expect
+        0.0)</button><button class="btn" onclick="run('oracle')">Run oracle (expect 1.0)</button><button class="btn"
+        onclick="run('mutate')">Run mutation attack</button><a class="btn" id="dl" style="text-decoration:none">Download
+        Harbor .zip</a>
+      <div id="out" class="mu">Pick a task and run a check. Full-suite runs take ~10 s.</div>
+      <h3>Task files</h3><select id="fsel"></select>
+      <pre id="fview"></pre>
+    </section>
+    <section id="t2">
+      <p class="mu">Grade any candidate patch with the real Harbor reward rule (0.0 if a regression fails, else share of
+        passing feature tests). Patches may only touch <code>src/</code>.</p>
+      <select id="ssel"></select><button class="btn" onclick="preset('nop')">Empty patch</button><button class="btn"
+        onclick="preset('buggy')">Buggy patch</button><button class="btn" onclick="preset('oracle')">Reference
+        patch</button>
+      <div id="plabel" class="mu"></div><textarea id="patch" spellcheck="false"
+        placeholder="unified diff against base commit"></textarea><br><button class="btn"
+        onclick="evalp()">Evaluate</button>
+      <div id="sout"></div>
+    </section>
+    <section id="t3">
+      <div class="row">
+        <div>
+          <h3>Pipeline (Round 2: Closed-Loop Self-Repair)</h3>
+          <pre>pinned repo @ base_commit
+  → analyze public API (factory/analyze.py)
+  → propose search-and-replace JSON (Gemini → Groq fallback)
+  → GATE: py_compile · git diff · feature tests FAIL at base (nop)
+          PASS with patch (oracle) · 0 module regressions
+  → SELF-REPAIR LOOP (up to 3 rounds on exact traceback)
+  → package Harbor v0.25.0 folder + LRU .zip export</pre>
+        </div>
+        <div>
+          <h3>Honest scope</h3>
+          <pre>• Live in this app: inspect, nop, oracle, mutation, patch grader,
+  and Live Task Factory (closed-loop LLM generate + self-repair).
+• Round-1 CLI proposer (factory/propose.py) intentionally proved
+  that raw LLM diffs fail the deterministic gate (evidence below).
+• Round-2 (factory/self_repair.py) upgrades to source-grounded
+  search-and-replace JSON + bounded traceback repair.
 • Runner currently supports pallets/click (Python/pytest);
-  zod and jsoncpp need new runner adapters.</pre></div></div></section>
-</main>
-<script>
-const $=s=>document.querySelector(s),J=async(u,o)=>{const r=await fetch(u,o);const t=await r.text();let j;try{j=JSON.parse(t)}catch{j={detail:t}}if(!r.ok)throw new Error(j.detail||r.status);return j};
-["Overview","Task Inspector & Runner","Patch Grader","Architecture & Scope"].forEach((n,i)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>show(i);b.id="n"+i;$("#nav").append(b)});
-function show(i){document.querySelectorAll("section").forEach((s,k)=>s.classList.toggle("on",k==i));document.querySelectorAll("nav button").forEach((b,k)=>b.classList.toggle("on",k==i))}
-const spin=t=>`<span class="sp"></span> ${t}`;const cls=r=>r>=1?"ok":r>0?"mid":"bad";
-(async()=>{show(0);const h=await J("/api/health");$("#bc").textContent=h.base_commit.slice(0,8);$("#st").innerHTML=h.repo_present?"container <b>live</b>":"<span class=bad>repo missing</span>";
-$("#ci").innerHTML=h.ci_runs.map((u,i)=>`<a href="${u}" target="_blank">run #${i+1}</a>`).join(" · ");
-const t=await J("/api/tasks");t.forEach(x=>{$("#tbl").insertAdjacentHTML("beforeend",`<tr><td><b>${x.id}</b></td><td>${x.f2p}</td><td>${x.p2p}</td><td>${x.mutation||"–"}</td><td>${x.difficulty}</td></tr>`);
-["sel","ssel"].forEach(s=>$("#"+s).insertAdjacentHTML("beforeend",`<option>${x.id}</option>`))});
-$("#sel").onchange=load;$("#fsel").onchange=()=>$("#fview").textContent=F[$("#fsel").value];load()})();
-let F={};async function load(){const id=$("#sel").value;$("#dl").href=`/api/tasks/${id}/download`;F=await J(`/api/tasks/${id}/files`);$("#fsel").innerHTML=Object.keys(F).map(k=>`<option>${k}</option>`).join("");$("#fview").textContent=F[$("#fsel").value]}
-async function run(m){const id=$("#sel").value;$("#out").innerHTML=spin(`running ${m} on ${id} in an isolated worktree…`);try{const r=await J(`/api/tasks/${id}/run?mode=${m}`,{method:"POST"});
-if(m=="mutate")$("#out").innerHTML=`<div class="big ${r.killed==r.mutants?"ok":"mid"}">${r.killed}/${r.mutants}</div> mutants killed<pre>${r.survived.length?"SURVIVED:\n"+r.survived.join("\n"):"all mutants detected by the task's tests"}</pre>`;
-else $("#out").innerHTML=`<div class="big ${cls(r.reward)}">reward = ${r.reward}</div><pre>feature tests passed: ${r.f2p_passed}/${r.f2p_total}\nregression tests: ${r.p2p_total} (broken: ${r.p2p_broken_count})\n${r.log||""}</pre>`}catch(e){$("#out").innerHTML=`<span class=bad>${e.message}</span>`}}
-async function preset(k){$("#plabel").innerHTML=spin("building preset…");try{const p=await J(`/api/sandbox/presets/${$("#ssel").value}`);$("#patch").value=p[k].patch;$("#plabel").textContent=p[k].label}catch(e){$("#plabel").textContent=e.message}}
-async function evalp(){$("#sout").innerHTML=spin("applying patch and grading…");try{const r=await J("/api/sandbox/evaluate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({task_id:$("#ssel").value,patch_text:$("#patch").value})});
-$("#sout").innerHTML=`<div class="big ${cls(r.reward)}">reward = ${r.reward}</div><pre>${r.applied?`feature tests passed: ${r.f2p_passed}/${r.f2p_total}\nregression broken: ${r.p2p_broken_count}`:"PATCH DID NOT APPLY\n"+r.log}</pre>`}catch(e){$("#sout").innerHTML=`<span class=bad>${e.message}</span>`}}
-</script></body></html>
+  zod and jsoncpp need new runner adapters.</pre>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Live Codebase Analyzer (<code>GET /api/analyzer</code>)</h3>
+        <div id="an_stats" class="mu">Loading live analyzer metrics…</div>
+        <pre id="an_mods" style="max-height:220px;margin-top:8px">Loading…</pre>
+      </div>
+      <div class="card">
+        <h3>Round-1 Live Gate-Rejection Proof vs. Round-2 Self-Repair Upgrade</h3>
+        <p class="mu">Committed Round-1 proof (<a
+            href="https://github.com/ajx1tech/click-task-factory/blob/main/evidence/live_llm_proposer_proof.md"
+            target="_blank"><code>evidence/live_llm_proposer_proof.md</code></a>): raw unified diffs emitted by an
+          un-repaired LLM failed <code>git apply</code> and had a syntax error, so <code>core.generate</code> rejected
+          them cleanly. Round-2 (<strong>Live Task Factory</strong> tab) closes that loop with verbatim
+          search-and-replace edits and up to 2 automated traceback-driven repair rounds.</p>
+        <pre id="proof_view" style="max-height:260px">Loading proof…</pre>
+      </div>
+    </section>
+    <section id="t4">
+      <div class="card">
+        <h3 style="margin-top:0">Live Task Factory (Generate + Self-Repair)</h3>
+        <p class="mu" style="margin-top:4px">Generates a novel Click task grounded in real source files, verifies it in
+          an isolated <code>git worktree</code> (<code>py_compile</code> + <code>nop</code> fail + <code>oracle</code>
+          pass + Click module regression pass), repairs failures up to 3 rounds, and exports a downloadable Harbor
+          v0.25.0 package.</p>
+        <div class="ctrl">
+          <div><span class="lbl">Target Click module</span>
+            <select id="lmod" style="width:100%">
+              <option value="utils.py">src/click/utils.py</option>
+              <option value="types.py">src/click/types.py</option>
+              <option value="formatting.py">src/click/formatting.py</option>
+              <option value="core.py">src/click/core.py</option>
+              <option value="decorators.py">src/click/decorators.py</option>
+            </select>
+          </div>
+          <div><span class="lbl">LLM provider</span>
+            <select id="lprov" style="width:100%">
+              <option value="auto">Auto: Gemini → Groq</option>
+              <option value="gemini">Gemini (3.8-flash → 3.5-flash-lite)</option>
+              <option value="groq">Groq (llama-3.3-70b-versatile)</option>
+            </select>
+          </div>
+        </div>
+        <span class="lbl">Preset feature ideas (or write your own below)</span>
+        <div class="presets">
+          <button class="chip" type="button"
+            onclick="setPreset('utils.py','Add click.echo_table(headers, rows, padding=2) helper to format and echo aligned plain-text tables')">Add
+            click.echo_table helper</button>
+          <button class="chip" type="button"
+            onclick="setPreset('types.py','Add click.BYTE_SIZE ParamType parsing human-readable byte sizes like 10KB, 1.5MB, 2GiB into integer bytes')">Add
+            click.BYTE_SIZE ParamType</button>
+          <button class="chip" type="button"
+            onclick="setPreset('formatting.py','Add HelpFormatter.write_table(rows, col_max=None) method to write aligned multi-column help tables')">Add
+            HelpFormatter.write_table</button>
+          <button class="chip" type="button" onclick="setPreset('','')">Auto-invent novel Click feature</button>
+        </div>
+        <div style="margin-bottom:10px"><span class="lbl">Feature idea (optional — blank lets the model invent
+            one)</span>
+          <input id="lhint" type="text" placeholder="e.g. Add click.echo_table helper or leave blank to auto-invent">
+        </div>
+        <div style="margin-bottom:12px"><span class="lbl">Custom API key (optional — used for this request only, never
+            stored or logged) · <span id="lkey_status">checking server keys…</span></span>
+          <input id="lkey" type="password" autocomplete="off"
+            placeholder="Optional: Gemini (AIza...) or Groq (gsk_...) API key">
+        </div>
+        <button class="btn primary" id="lbtn" onclick="genLive()">Generate &amp; Verify Live</button>
+        <a class="btn" id="ldl" style="display:none" download>Download New Harbor .zip</a>
+      </div>
+      <div id="lout" class="mu">Pick a module and click <strong>Generate &amp; Verify Live</strong>.</div>
+    </section>
+  </main>
+  <script>
+    const $ = s => document.querySelector(s), J = async (u, o) => { const r = await fetch(u, o); const t = await r.text(); let j; try { j = JSON.parse(t) } catch { j = { detail: t } } if (!r.ok) throw new Error(j.detail || r.status); return j };
+    const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const fmtR = r => { const n = Number(r); if (Number.isNaN(n)) return String(r); if (n === 0) return "0.0"; if (n === 1) return "1.0"; return n.toFixed(4) };
+    ["Overview", "Task Inspector & Runner", "Patch Grader", "Architecture & Scope", "Live Task Factory"].forEach((n, i) => { const b = document.createElement("button"); b.textContent = n; b.onclick = () => show(i); b.id = "n" + i; $("#nav").append(b) });
+    function show(i) { document.querySelectorAll("section").forEach((s, k) => s.classList.toggle("on", k == i)); document.querySelectorAll("nav button").forEach((b, k) => b.classList.toggle("on", k == i)) }
+    const spin = t => `<span class="sp"></span> ${t}`; const cls = r => r >= 1 ? "ok" : r > 0 ? "mid" : "bad";
+    (async () => {
+      show(0); const h = await J("/api/health"); $("#bc").textContent = h.base_commit.slice(0, 8); $("#st").innerHTML = h.repo_present ? "container <b>live</b>" : "<span class=bad>repo missing</span>";
+      $("#lkey_status").innerHTML = h.llm_keys_configured ? "<span class=ok>server keys configured (max 6/hr)</span>" : "<span class=mid>no server keys — paste your own key</span>";
+      $("#ci").innerHTML = h.ci_runs.map((u, i) => `<a href="${u}" target="_blank">${u.endsWith("/actions") ? "all runs (actions)" : `run #${i + 1}`}</a>`).join(" · ");
+      const t = await J("/api/tasks"); t.forEach(x => {
+        $("#tbl").insertAdjacentHTML("beforeend", `<tr><td><b>${esc(x.id)}</b></td><td>${x.f2p}</td><td>${x.p2p}</td><td>${esc(x.mutation || "–")}</td><td>${esc(x.difficulty)}</td></tr>`);
+        ["sel", "ssel"].forEach(s => $("#" + s).insertAdjacentHTML("beforeend", `<option>${esc(x.id)}</option>`))
+      });
+      $("#sel").onchange = load; $("#fsel").onchange = () => $("#fview").textContent = F[$("#fsel").value]; load(); loadAnalyzer()
+    })();
+    let F = {}; async function load() { const id = $("#sel").value; $("#dl").href = `/api/tasks/${id}/download`; F = await J(`/api/tasks/${id}/files`); $("#fsel").innerHTML = Object.keys(F).map(k => `<option>${esc(k)}</option>`).join(""); $("#fview").textContent = F[$("#fsel").value] }
+    async function loadAnalyzer() {
+      try {
+        const a = await J("/api/analyzer"); $("#an_stats").innerHTML = `<b>${a.n_public_symbols}</b> public symbols across <b>${a.n_modules}</b> modules and <b>${a.n_test_files}</b> test files (live AST scan of <code>src/click/*.py</code>).`;
+        $("#an_mods").textContent = Object.entries(a.modules).map(([m, syms]) => `${m} (${syms.length}): ${syms.join(", ")}`).join("\n");
+        $("#proof_view").textContent = a.proof_md || "evidence/live_llm_proposer_proof.md not found."
+      } catch (e) { $("#an_stats").innerHTML = `<span class=bad>${esc(e.message)}</span>` }
+    }
+    async function run(m) {
+      const id = $("#sel").value; $("#out").innerHTML = spin(`running ${m} on ${id} in an isolated worktree…`); try {
+        const r = await J(`/api/tasks/${id}/run?mode=${m}`, { method: "POST" });
+        if (m == "mutate") $("#out").innerHTML = `<div class="big ${r.killed == r.mutants ? "ok" : "mid"}">${r.killed}/${r.mutants}</div> mutants killed<pre>${r.survived.length ? "SURVIVED:\n" + esc(r.survived.join("\n")) : "all mutants detected by the task's tests"}</pre>`;
+        else $("#out").innerHTML = `<div class="big ${cls(r.reward)}">reward = ${fmtR(r.reward)}</div><pre>feature tests passed: ${r.f2p_passed}/${r.f2p_total}\nregression tests: ${r.p2p_total} (broken: ${r.p2p_broken_count})\n${esc(r.log || "")}</pre>`
+      } catch (e) { $("#out").innerHTML = `<span class=bad>${esc(e.message)}</span>` }
+    }
+    async function preset(k) { $("#plabel").innerHTML = spin("building preset…"); try { const p = await J(`/api/sandbox/presets/${$("#ssel").value}`); $("#patch").value = p[k].patch; $("#plabel").textContent = p[k].label } catch (e) { $("#plabel").textContent = e.message } }
+    async function evalp() {
+      $("#sout").innerHTML = spin("applying patch and grading…"); try {
+        const r = await J("/api/sandbox/evaluate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ task_id: $("#ssel").value, patch_text: $("#patch").value }) });
+        $("#sout").innerHTML = `<div class="big ${cls(r.reward)}">reward = ${fmtR(r.reward)}</div><pre>${r.applied ? `feature tests passed: ${r.f2p_passed}/${r.f2p_total}\nregression broken: ${r.p2p_broken_count}` : "PATCH DID NOT APPLY\n" + esc(r.log)}</pre>`
+      } catch (e) { $("#sout").innerHTML = `<span class=bad>${esc(e.message)}</span>` }
+    }
+    function setPreset(mod, hint) { if (mod) $("#lmod").value = mod; $("#lhint").value = hint }
+    async function genLive() {
+      const btn = $("#lbtn"), dl = $("#ldl"); btn.disabled = true; dl.style.display = "none";
+      $("#lout").innerHTML = spin("Generating grounded task, running worktree gate (py_compile → nop → oracle → regression) & self-repair loop…");
+      try {
+        const r = await J("/api/generate/live", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ module_name: $("#lmod").value, feature_hint: $("#lhint").value, provider: $("#lprov").value, custom_api_key: $("#lkey").value }) });
+        const traceHtml = (r.trace || []).map(s => `<div class="trace-step ${s.status === "passed" ? "ok-step" : "bad-step"}">
+<div><span class="badge ${s.status === "passed" ? "ok" : "bad"}">${esc(s.status)}</span><span class="badge info">Round ${s.round} · ${esc(s.phase)}</span><strong>${esc(s.stage)}</strong> <span class="mu">(${esc(s.provider)} / ${esc(s.model)} · ${s.elapsed_sec}s)</span></div>
+<div style="margin-top:4px">${esc(s.summary)}</div>${s.error ? `<pre style="max-height:160px;margin-top:6px">${esc(s.error)}</pre>` : ""}</div>`).join("");
+        if (r.ok && r.download_id) { dl.href = `/api/generate/download/${r.download_id}`; dl.style.display = "inline-block"; dl.className = "btn primary" }
+        $("#lout").innerHTML = `<div class="card"><div class="big ${r.ok ? "ok" : "bad"}" style="font-size:26px">${r.ok ? "VERIFIED · HARBOR PACKAGE READY" : "GATE REJECTED AFTER REPAIR ROUNDS"}</div>
+<p style="margin:6px 0">${r.task_id ? `<b>${esc(r.task_id)}</b> — ${esc(r.title)} · ` : ""}rounds: <b>${r.rounds}</b> · elapsed: <b>${r.elapsed_sec}s</b>${r.ok ? ` · f2p: <b>${r.f2p_count}</b> · p2p: <b>${r.p2p_count}</b>` : ""}</p>
+${r.error ? `<pre class="bad">${esc(r.error)}</pre>` : ""}<h4>Closed-Loop Repair Trace</h4>${traceHtml}</div>` +
+          (r.ok ? `<div class="row"><div><h4>Generated instruction.md</h4><pre>${esc(r.instruction_md)}</pre></div><div><h4>Synthesized solution.patch</h4><pre>${esc(r.solution_patch)}</pre></div></div><h4>Generated tests/${esc(r.test_filename)} (${r.f2p_count} fail-to-pass)</h4><pre>${esc(r.test_code)}</pre>` : "")
+      }
+      catch (e) { $("#lout").innerHTML = `<div class="card"><span class="bad">${esc(e.message)}</span></div>` }
+      finally { btn.disabled = false }
+    }
+  </script>
+</body>
+
+</html>

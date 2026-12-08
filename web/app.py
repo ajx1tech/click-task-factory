@@ -1,11 +1,12 @@
 """Evaluation Workbench: runs the REAL factory gate (git worktree + pytest + tests/grade.py) on demand."""
-import asyncio, io, json, os, pathlib, sys, tempfile, tomllib, zipfile
+import asyncio, collections, io, json, os, pathlib, sys, tempfile, threading, time, tomllib, zipfile
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
-from factory import core
+from factory import core, self_repair
+from factory.analyze import analyze
 
 # Keys are removed from the process env so untrusted patches run by pytest can never read them.
 LLM_KEYS = {k: os.environ.pop(k) for k in ("GEMINI_API_KEY", "GROQ_API_KEY") if k in os.environ}
@@ -14,8 +15,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 REPO = pathlib.Path(os.environ.get("CLICK_REPO", ROOT / "click"))
 BASE = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
 CI = ["https://github.com/ajx1tech/click-task-factory/actions/runs/47684073377",
-      "https://github.com/ajx1tech/click-task-factory/actions/runs/47693896025"]
+      "https://github.com/ajx1tech/click-task-factory/actions/runs/47693896025",
+      "https://github.com/ajx1tech/click-task-factory/actions"]
 SEM = asyncio.Semaphore(1)
+RATE_LOCK = threading.Lock()
+SERVER_GEN_TIMESTAMPS: collections.deque[float] = collections.deque()
+MAX_SERVER_GEN_PER_HOUR = 6
 app = FastAPI(title="Click Task Factory Workbench")
 
 
@@ -155,6 +160,92 @@ async def presets(tid: str):
 @app.get("/api/evidence")
 def ev():
     return evidence()
+
+
+@app.get("/api/analyzer")
+def analyzer():
+    data = analyze(REPO)
+    proof_path = ROOT / "evidence" / "live_llm_proposer_proof.md"
+    proof_md = proof_path.read_text(encoding="utf-8") if proof_path.exists() else ""
+    return {
+        **data,
+        "n_modules": len(data["modules"]),
+        "n_test_files": len(data["test_files"]),
+        "proof_md": proof_md,
+    }
+
+
+class LiveGenerateRequest(BaseModel):
+    module_name: str = "utils.py"
+    feature_hint: str = ""
+    provider: str = "auto"
+    custom_api_key: str = ""
+
+
+def _resolve_request_keys(provider: str, custom_api_key: str) -> tuple[dict[str, str], bool]:
+    key = (custom_api_key or "").strip()
+    if key:
+        if provider == "gemini":
+            return {"GEMINI_API_KEY": key}, True
+        if provider == "groq":
+            return {"GROQ_API_KEY": key}, True
+        if key.startswith("gsk_"):
+            return {"GROQ_API_KEY": key}, True
+        if key.startswith("AIza"):
+            return {"GEMINI_API_KEY": key}, True
+        return {"GEMINI_API_KEY": key, "GROQ_API_KEY": key}, True
+    return dict(LLM_KEYS), False
+
+
+@app.post("/api/generate/live")
+async def generate_live(req: LiveGenerateRequest):
+    if req.module_name not in self_repair.ALLOWED_MODULES:
+        raise HTTPException(400, f"module_name must be one of: {', '.join(self_repair.ALLOWED_MODULES)}")
+    if req.provider not in ("auto", "gemini", "groq"):
+        raise HTTPException(400, "provider must be auto|gemini|groq")
+
+    req_keys, using_custom = _resolve_request_keys(req.provider, req.custom_api_key)
+    has_gemini = bool(req_keys.get("GEMINI_API_KEY"))
+    has_groq = bool(req_keys.get("GROQ_API_KEY"))
+    if (req.provider == "gemini" and not has_gemini) or (req.provider == "groq" and not has_groq) or (req.provider == "auto" and not (has_gemini or has_groq)):
+        raise HTTPException(400, "No LLM API key configured for this provider. Supply a custom Gemini or Groq key.")
+
+    if not using_custom:
+        now = time.monotonic()
+        with RATE_LOCK:
+            while SERVER_GEN_TIMESTAMPS and now - SERVER_GEN_TIMESTAMPS[0] > 3600:
+                SERVER_GEN_TIMESTAMPS.popleft()
+            if len(SERVER_GEN_TIMESTAMPS) >= MAX_SERVER_GEN_PER_HOUR:
+                raise HTTPException(
+                    429,
+                    f"Server-key rate limit reached (max {MAX_SERVER_GEN_PER_HOUR} live generations/hour). Paste your own Gemini or Groq API key to run immediately.",
+                )
+            SERVER_GEN_TIMESTAMPS.append(now)
+
+    return await guarded(
+        lambda: self_repair.generate_task_with_repair(
+            REPO,
+            req.module_name,
+            req.feature_hint,
+            req_keys,
+            provider=req.provider,
+            max_repairs=3,
+        ),
+        timeout=180,
+    )
+
+
+@app.get("/api/generate/download/{download_id}")
+def download_generated(download_id: str):
+    item = self_repair.get_cached_zip(download_id)
+    if item is None:
+        raise HTTPException(404, "generated Harbor package not found or expired")
+    filename, zip_bytes = item
+    return StreamingResponse(
+        io.BytesIO(zip_bytes),
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @app.get("/")
