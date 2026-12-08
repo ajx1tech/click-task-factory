@@ -1,338 +1,786 @@
-# 🏭 Click Task Factory --- Automated Harbor v0.25.0 Benchmark Generator & Live Evaluation Workbench
+# 🏭 Click Task Factory
+
+## Automated Harbor v0.25.0 Benchmark Generator & Live Evaluation Workbench
 
 [![Innodata AI Hackathon
-2026](https://img.shields.io/badge/Innodata_AI_Hackathon_2026-Track_1_%7C_Coding_Task_Factory-1565C0?style=for-the-badge)](https://github.com/ajx1tech/click-task-factory)
+2026](https://img.shields.io/badge/Innodata_AI_Hackathon_2026-Track_1%20%7C%20Coding_Task_Factory-1565C0?style=for-the-badge)](https://github.com/ajx1tech/click-task-factory)
 [![Harbor Official Docker
 CI](https://github.com/ajx1tech/click-task-factory/actions/workflows/harbor-validate.yml/badge.svg)](https://github.com/ajx1tech/click-task-factory/actions/workflows/harbor-validate.yml)
-[![Live Workbench on
-Render](https://img.shields.io/badge/Live_Demo-Render_Docker_Service-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://click-task-factory.onrender.com)
+[![Live
+Workbench](https://img.shields.io/badge/Live_Demo-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://click-task-factory.onrender.com)
 [![Harbor
-Interface](https://img.shields.io/badge/Harbor_CLI-v0.25.0_%7C_Schema_1.4-22D3EE?style=for-the-badge)](https://www.harborframework.com/)
+CLI](https://img.shields.io/badge/Harbor_CLI-v0.25.0%20%7C%20Schema_1.4-22D3EE?style=for-the-badge)](https://www.harborframework.com/)
 [![Target
-Repository](https://img.shields.io/badge/Target_Repo-pallets%2Fclick_%40_8.5.1-FB923C?style=for-the-badge&logo=python&logoColor=white)](https://github.com/pallets/click/tree/cf19179e8e2fd54c601378cec9e0d21bb12b6fb1)
+Repository](https://img.shields.io/badge/Target_Repo-pallets%2Fclick%20%40%208.5.1-FB923C?style=for-the-badge&logo=python&logoColor=white)](https://github.com/pallets/click/tree/cf19179e8e2fd54c601378cec9e0d21bb12b6fb1)
 
-**Team `delusional`** · **Team Leader:** Ajit Sharma\
-**Live Deployed Workbench:** <https://click-task-factory.onrender.com>\
-**GitHub Repository:** <https://github.com/ajx1tech/click-task-factory>\
-**Walkthrough Video & Proof Archive:** [Google Drive Demo
-Folder](https://drive.google.com/drive/folders/1MUPT4MX6vydNBQABaeDn56MWTITip6yS)
+**Team:** `delusional` · **Team Leader:** Ajit Sharma
 
-------------------------------------------------------------------------
+  -----------------------------------------------------------------------------------------------------------------------------
+  Resource                            Link
+  ----------------------------------- -----------------------------------------------------------------------------------------
+  Live Evaluation Workbench           https://click-task-factory.onrender.com
 
-## 1. Executive Summary & Relevance to Track 1 Problem Statement
+  GitHub Repository                   https://github.com/ajx1tech/click-task-factory
 
-Static coding benchmarks (such as historical issue-mining suites) suffer
-from training-data contamination, manual curation bottlenecks, and
-unverified test suites that either pass without a fix or allow broken
-solutions through.
+  Walkthrough Video & Proof Archive   [Google Drive Demo
+                                      Folder](https://drive.google.com/drive/folders/1MUPT4MX6vydNBQABaeDn56MWTITip6yS)
 
-**Click Task Factory** solves **Track 1 (Coding Task Factory)** of the
-**Innodata AI Hackathon 2026** by engineering a **repeatable,
-proof-first task generation and verification factory** rather than a
-collection of hand-written scripts. Starting from a verified, unmodified
-baseline commit of **`pallets/click` v8.5.1**
-(`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`), the factory:
-
-1.  **Discovers API Surfaces:** Statically analyzes the repository
-    (`148` public symbols across `17` modules and `21` test files) to
-    ground task proposals and prevent collisions with existing upstream
-    functionality.
-2.  **Synthesizes Substantively Distinct Feature Tasks:** Produces
-    realistic new feature-development tasks (never bug fixes, never
-    wording/cosmetic rewrites) across orthogonal behavioral domains.
-3.  **Packages to Official Harbor v0.25.0 Standard:** Emits
-    self-contained containerized task directories (`instruction.md`,
-    `task.toml` schema `1.4`, `environment/Dockerfile`,
-    `solution/solve.sh` + `solution.patch`, and SWE-bench-style
-    `tests/fail_to_pass.json` + `tests/pass_to_pass.json`).
-4.  **Enforces a Deterministic Validity Gate & Mutation Guard:** Refuses
-    to emit any task unless `nop` scores `0.0` (baseline fails feature
-    tests), `oracle` scores `1.0` (reference implementation passes all
-    feature tests), **2,373--2,374** existing regression tests remain
-    intact, and token-level mutation testing proves the feature tests
-    kill broken patches (**42/42 mutants killed**).
-5.  **Provides Closed-Loop Self-Repair & Live Cloud Evaluation:**
-    Deployed as a containerized FastAPI workbench on **Render**
-    ([`click-task-factory.onrender.com`](https://click-task-factory.onrender.com)),
-    allowing evaluators to run real `git worktree` + `pytest` checks,
-    grade candidate patches, inspect AST maps, and generate new
-    self-repaired Harbor `.zip` packages live in the browser.
-
-### Alignment with Track 1 Evaluation Rubric
-
-  ------------------------------------------------------------------------------------------------
-  Judging Criterion               Weight            How Click Task Factory Delivers
-  --------------------- --------------------------- ----------------------------------------------
-  **Working &                     **25%**           Single-command CLI (`python -m factory all`),
-  Repeatable                                        automated GitHub Actions parallel Docker CI
-  Implementation**                                  (`5/5 PASS`), and live closed-loop LLM
-                                                    generator with bounded self-repair
-                                                    (`factory/self_repair.py`).
-
-  **Validation                    **25%**           Empirically measured `fail_to_pass.json` &
-  Evidence**                                        `pass_to_pass.json`, `0.0` (`nop`) / `1.0`
-                                                    (`oracle`) rewards across local + Linux Docker
-                                                    runs, double-run flake filtering, and `42/42`
-                                                    token-level mutation kills.
-
-  **Meaningful Task               **20%**           5 distinct behavioral features spanning custom
-  Variation**                                       parameter parsing (`types.py`), option
-                                                    conflict constraints (`Option`), group alias
-                                                    lookup/help routing (`Group`), group fallback
-                                                    execution (`Group`), and structured JSON
-                                                    output (`utils.py`).
-
-  **Originality &                 **15%**           Source-grounded search-and-replace synthesis
-  Engineering                                       (eliminating raw diff line-number
-  Judgment**                                        hallucinations), traceback-driven repair
-                                                    loops, anti-tamper test resets, and
-                                                    environment key isolation in the live sandbox.
-
-  **Practical Impact &            **15%**           Zero-setup live web console on Render
-  Communication**                                   (`https://click-task-factory.onrender.com`),
-                                                    one-click Harbor `.zip` exports, and
-                                                    transparent documentation of scope and
-                                                    limitations.
-  ------------------------------------------------------------------------------------------------
+  Target Codebase                     [`pallets/click`
+                                      v8.5.1](https://github.com/pallets/click/tree/cf19179e8e2fd54c601378cec9e0d21bb12b6fb1)
+  -----------------------------------------------------------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
 
-## 2. System Architecture & End-to-End Flow
+## 1. Executive Summary
 
-\`\`\`mermaid flowchart LR subgraph Input\["1. Pinned Repository &
-Inputs"\] A\["pallets/click @ 8.5.1`\nSHA`{=tex}: cf19179e..."\]
-B\["Catalog Specs OR`\nLive `{=tex}LLM (Gemini / Groq)"\] end
+Static coding benchmarks can suffer from training-data contamination,
+manual curation bottlenecks, and weak tests that either pass without a
+fix or fail to detect incorrect implementations.
 
-    subgraph Core["2. Python Factory Core (factory/)"]
-        C["analyze.py\nAST API Map (148 symbols)"]
-        D["propose.py & self_repair.py\nSearch/Replace JSON + Repair Loop"]
-        E["core.py Worktree Gate\napply -> nop fail -> oracle pass -> 0 regressions"]
-        F["core.py Mutation Engine\nToken-level patch mutator"]
+**Click Task Factory** addresses Track 1 --- Coding Task Factory --- of
+the **Innodata AI Hackathon 2026**. It is a repeatable, proof-first
+pipeline that analyzes a pinned codebase, proposes new feature tasks,
+packages them in the Harbor format, and validates each task against
+explicit behavioral and regression-test contracts.
+
+The factory starts from the verified, unmodified `pallets/click` v8.5.1
+commit:
+
+``` text
+cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+```
+
+### What the factory does
+
+1.  **Analyzes the repository.** Builds a static API map covering 148
+    public symbols across 17 modules and identifies 21 test files.
+2.  **Creates distinct feature tasks.** Uses curated specifications or
+    live LLM proposals to produce feature-development tasks across
+    separate behavioral areas.
+3.  **Packages tasks for Harbor.** Generates self-contained task
+    directories using Harbor CLI v0.25.0 and schema version 1.4.
+4.  **Applies deterministic quality gates.** Checks that feature tests
+    fail on the untouched baseline, pass with the reference patch, and
+    do not introduce regressions.
+5.  **Measures test strength.** Runs token-level mutation testing
+    against the reference patch; the shipped tasks killed 42 of 42
+    generated mutants.
+6.  **Provides a live workbench.** Exposes task inspection, patch
+    grading, verification, and live task generation through a FastAPI
+    application deployed on Render.
+
+### Track 1 evaluation alignment
+
+  ------------------------------------------------------------------------
+  Judging criterion                           Weight Evidence in this
+                                                     project
+  --------------------- ---------------------------- ---------------------
+  Working & repeatable                           25% Single-command CLI,
+  implementation                                     parallel GitHub
+                                                     Actions Docker
+                                                     validation, and
+                                                     bounded LLM
+                                                     self-repair
+
+  Validation evidence                            25% Measured
+                                                     `fail_to_pass` and
+                                                     `pass_to_pass` lists,
+                                                     `nop` / `oracle`
+                                                     reward checks,
+                                                     regression checks,
+                                                     and 42/42 mutation
+                                                     kills
+
+  Meaningful task                                20% Five distinct
+  variation                                          features across Click
+                                                     types, options,
+                                                     groups, and utilities
+
+  Originality &                                  15% Source-grounded patch
+  engineering judgment                               synthesis,
+                                                     traceback-driven
+                                                     repair, anti-tamper
+                                                     test resets, and
+                                                     cloud credential
+                                                     isolation
+
+  Practical impact &                             15% Public live
+  communication                                      workbench,
+                                                     downloadable Harbor
+                                                     packages, and
+                                                     documented
+                                                     limitations
+  ------------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+## 2. System Architecture
+
+The system is organized into three stages: **inputs**, the **Python
+factory pipeline**, and **verified outputs**. The deterministic
+validation gate is the control point: a proposed task is packaged only
+after it satisfies the required checks.
+
+### Architecture diagram
+
+``` mermaid
+flowchart TB
+    subgraph INPUTS["1 · Inputs"]
+        REPO["Pinned repository<br/>pallets/click · v8.5.1<br/>Commit cf19179e…"]
+        SPECS["Curated task specifications<br/>catalog/"]
+        LLM["Live LLM proposal<br/>Gemini / Groq"]
     end
 
-    subgraph Outputs["3. Verified Harbor v0.25.0 Outputs"]
-        G["tasks/<id>/ Packages\ninstruction.md, task.toml (v1.4),\nDockerfile, solution/, tests/"]
-        H["GitHub Actions Docker CI\n5/5 Parallel Jobs PASS"]
-        I["Render Live Workbench\nclick-task-factory.onrender.com"]
+    subgraph FACTORY["2 · Python Factory Core · factory/"]
+        ANALYZE["analyze.py<br/>AST-based API and test map<br/>148 symbols · 17 modules · 21 test files"]
+        PROPOSE["propose.py<br/>Task proposal and feature selection"]
+        REPAIR["self_repair.py<br/>Search/replace patch synthesis<br/>Traceback-guided repair · up to 3 rounds"]
+        GATE["core.py · Deterministic validity gate<br/>Patch applies → nop fails → oracle passes<br/>Existing regression tests remain green"]
+        MUTATE["core.py · Mutation testing<br/>Mutate added code and rerun feature tests"]
+        PACKAGE["Harbor packager<br/>instruction.md · task.toml · Dockerfile<br/>solution/ · tests/"]
     end
 
-    A --> C --> D --> E
-    B --> D
-    E -- "Fail: feed traceback\n(up to 3 repair rounds)" --> D
-    E -- "Pass: flake-filtered\nf2p & p2p lists" --> G
-    G --> F --> H
-    G --> I
+    subgraph OUTPUTS["3 · Verified outputs and delivery"]
+        TASKS["tasks/<task-id>/<br/>Harbor v0.25.0 · schema 1.4"]
+        CI["GitHub Actions<br/>Parallel Linux Docker validation"]
+        WEB["Render Live Workbench<br/>FastAPI · task runner · patch grader"]
+        EVIDENCE["Evidence archive<br/>Validation reports · LLM proof"]
+    end
 
-Pipeline Execution LifecyclePlaintextrepo @ cf19179e ─▶ analyze ─▶
-propose / self-repair ─▶ deterministic gate ─▶ package ─▶ validate ─▶
-evidence API map search/replace edits │ Harbor nop=0.0 42/42 mutants +
-traceback repair │ v0.25.0 oracle=1.0 + Render UI gate: patch applies ·
-feature tests FAIL at base · pass with patch · 0 of 2,373+ existing
-tests regress · (existing tests run twice to drop flakes) 3. Key
-Innovations & Differentiating EngineeringClosed-Loop Self-Repairing Task
-Generator (factory/self_repair.py):Raw unified diffs emitted by LLMs
-frequently fail git apply due to hallucinated line numbers (explicitly
-captured in our Round-1 proof log evidence/live_llm_proposer_proof.md).
-Our Round-2 architecture reads the real base file
-(src/click/`<module>`{=html}.py and src/click/**init**.py), prompts the
-model for verbatim search → replace blocks, synthesizes a
-guaranteed-valid patch via git diff inside an isolated git worktree,
-runs py_compile + nop + oracle + regression checks, and feeds exact
-pytest tracebacks back into up to 3 automated repair rounds before
-exporting a valid Harbor v0.25.0 .zip.Empirically Measured Test
-Contracts (Zero Hand-Written Test Lists):fail_to_pass.json and
-pass_to_pass.json are generated by executing pytest with a custom JSON
-reporting plugin (factory/pytest_report.py) on the unmodified base
-commit (runs=2 flake filter) and again with solution.patch
-applied.Anti-Tamper Grading Harness (tests/test.sh &
-factory/grade.py):Before running evaluation tests inside Docker, test.sh
-resets tests/ back to base_commit (git checkout -q "\$BASE_COMMIT" --
-tests && git clean -fdq -- tests) so an evaluated AI agent cannot modify
-existing tests to game the score. Grading enforces the exact Harbor
-reward contract: 0.0 if any regression fails, 1.0 if all feature and
-regression tests pass, otherwise passed_feature /
-total_feature.Token-Level Reference Patch Mutation Testing
-(factory/core.py):Automatically mutates operators, constants, and
-boolean logic (not/is) across lines added by solution.patch and runs the
-test suite against every mutant. During development, mutation testing
-exposed two weak assertions, which were strengthened until 42/42 mutants
-(100%) were detected.Hardened Cloud Evaluation Sandbox (web/app.py):In
-the deployed Render container, GEMINI_API_KEY and GROQ_API_KEY are
-popped out of os.environ into in-memory storage at startup so untrusted
-patches executed by pytest subprocesses can never read credentials.
-Candidate patches are restricted strictly to src/ paths and executed
-inside ephemeral git worktree checkouts.4. Technologies
-UsedCategoryTechnologyRole in Click Task FactoryCore LanguageFactory
-core (factory/), AST analyzer, worktree orchestrator, mutator, and
-graderBenchmark InterfaceStandardized task packaging (schema_version =
-"1.4"), harbor lint, and harbor runTarget CodebasePinned at commit
-cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 (BSD-3-Clause)Test
-FrameworkFeature and regression test execution with custom
-pytest_report.py JSON hookVersion ControlIsolated throw-away checkouts,
-git diff synthesis, and anti-tamper resetsContainers & CI Reproducible
-Linux container execution and 5-job parallel Harbor nop/oracle
-validationWeb Backend & UI Live Evaluation Workbench (web/app.py +
-web/static/index.html)Cloud HostingProduction deployment at
-https://click-task-factory.onrender.comLLM Providers Multi-provider REST
-proposal & self-repair chain with live model discovery5. Validated Task
-Packages & Empirical EvidenceAll five tasks start from the identical
-clean commit (cf19179e8e2fd54c601378cec9e0d21bb12b6fb1), introduce
-features verified absent upstream, and target distinct behavioral
-mechanisms:Task IDTarget Module / ClassBehavioral Feature Addednop
-Rewardoracle RewardFeature Tests (f2p)Regression Tests (p2p)Mutants
-KilledOfficial Harbor Docker
-CIduration-typesrc/click/types.pyclick.DURATION ParamType ("1h30m" →
-timedelta, min/max bounds, error handling)0.01.0282,37315 /
-15PASSoption-conflicts-withsrc/click/core.py (Option)Mutually exclusive
-conflicts_with option rules & CLI-only conflict semantics0.01.0132,3737
-/ 7PASSgroup-aliasessrc/click/core.py (Group)Multi-alias subcommand
-routing, lookup precedence, help output, canonical
-info_name0.01.0102,3745 / 5PASSgroup-default-commandsrc/click/core.py
-(Group)Fallback default_command execution on Group with chain=True
-rejection0.01.0102,37410 /
-10PASSecho-jsonsrc/click/utils.pyclick.echo_json keyword-only structured
-JSON output helper (indent, sort_keys, err)0.01.0122,3735 / 5PASSTotal /
-Aggregate4 core modules5 orthogonal feature behaviorsAll 0.0All
-1.0732,373--2,37442 / 42 (100%)5 / 5 PASSHarbor Task Package Anatomy
-(tasks/`<task_id>`{=html}/)Plaintexttasks/duration-type/ ├──
-instruction.md \# Complete problem specification (only file shown to
-evaluated AI agent) ├── task.toml \# Harbor v0.25.0 metadata
-(schema_version = "1.4", base_commit SHA) ├── environment/ │ └──
-Dockerfile \# python:3.12-slim + offline editable click @ cf19179e +
-pytest 9.2.0 ├── solution/ │ ├── solve.sh \# Oracle agent entrypoint
-applying reference patch │ └── solution.patch \# Ground-truth unified
-diff └── tests/ ├── base_commit.txt \# 40-char SHA verification anchor
-├── fail_to_pass.json \# Measured new feature test node IDs ├──
-pass_to_pass.json \# Measured existing regression test node IDs ├──
-test_task_duration_type.py \# Pytest feature test suite ├──
-pytest_report.py \# Pytest outcome & import-origin verification plugin
-├── grade.py \# Deterministic Harbor reward calculator (writes
-reward.txt) └── test.sh \# Anti-tamper container test runner 6. Live
-Evaluation Workbench (Deployed on Render)The web workbench is deployed
-via the root Dockerfile on Render at
-https://click-task-factory.onrender.com (health check: GET
-/api/health).Interactive CapabilitiesOverview Tab: Displays live
-container status, pinned commit metadata, GitHub Actions Docker CI
-links, and the 5-task validation matrix.Task Inspector & Runner Tab:
-Inspect every file inside any Harbor package (instruction.md, task.toml,
-Dockerfile, solution.patch, tests), execute live nop (0.0), oracle
-(1.0), or live mutation attacks inside isolated git worktree checkouts,
-and download ready-to-run Harbor .zip packages.Patch Grader Tab: Load
-presets (Empty patch → 0.0, Buggy patch → partial reward e.g. 0.9643,
-Reference patch → 1.0000) or paste any custom unified diff against src/
-to grade it with the real Harbor reward engine.Architecture & Scope Tab:
-Queries GET /api/analyzer live (148 public symbols across 17 modules)
-and contrasts Round-1 gate rejection
-(evidence/live_llm_proposer_proof.md) with Round-2 closed-loop
-self-repair.Live Task Factory Tab: Select a Click module (utils.py,
-types.py, formatting.py, core.py, decorators.py), choose a preset or
-enter a custom feature prompt, and run live generation + bounded
-self-repair + Harbor .zip export.Key REST EndpointsMethod &
-EndpointDescriptionGET /api/healthContainer health, pinned commit SHA,
-active task count, CI run links, and key availabilityGET /api/tasksLists
-all 5 validated tasks with f2p, p2p, difficulty, tags, and mutation
-scoresGET /api/tasks/{tid}/filesReturns full contents of instruction.md,
-task.toml, Dockerfile, solution.patch, and testsGET
-/api/tasks/{tid}/downloadStreams a ready-to-run Harbor v0.25.0 .zip
-archive of tasks/{tid}/POST /api/tasks/{tid}/run?mode=...Runs real nop,
-oracle, or mutate verification in an isolated git worktreePOST
-/api/sandbox/evaluateApplies and grades any candidate unified diff
-against src/ using tests/grade.pyPOST /api/generate/liveExecutes
-closed-loop LLM task generation + self-repair + Harbor .zip cachingGET
-/api/analyzerReturns live AST public API map (148 symbols, 17 modules,
-21 test files)7. Local Setup & Execution GuidePrerequisitesPython 3.12+
-and GitDocker (required only for local harbor run; alternatively, GitHub
-Actions runs official Docker validation automatically on push)A. Windows
-(PowerShell)PowerShell# 1. Clone this repository git clone
-<https://github.com/ajx1tech/click-task-factory.git> cd
-click-task-factory
+    REPO --> ANALYZE
+    SPECS --> PROPOSE
+    LLM --> PROPOSE
+    ANALYZE --> PROPOSE
+    PROPOSE --> REPAIR
+    REPAIR --> GATE
+    GATE -- "Failure: exact error feedback" --> REPAIR
+    GATE -- "Pass" --> MUTATE
+    MUTATE --> PACKAGE
+    PACKAGE --> TASKS
+    TASKS --> CI
+    TASKS --> WEB
+    GATE --> EVIDENCE
+    MUTATE --> EVIDENCE
+    CI --> EVIDENCE
+```
 
-# 2. Create virtual environment and install dependencies
+### Pipeline lifecycle
 
-python -m venv .venv ..venv`\Scripts`{=tex}`\Activate`{=tex}.ps1 pip
-install -r requirements.txt -r requirements-web.txt "harbor==0.25.\*"
+  -----------------------------------------------------------------------
+  Stage                   Operation               Result
+  ----------------------- ----------------------- -----------------------
+  1\. Pin                 Check out the exact     Reproducible source
+                          Click base commit       baseline
+
+  2\. Analyze             Scan Python ASTs for    Repository map for
+                          public API and test     proposal grounding
+                          structure               
+
+  3\. Propose             Select a curated        Candidate feature task
+                          specification or        
+                          request a live LLM      
+                          proposal                
+
+  4\. Synthesize          Generate                Patch aligned with the
+                          source-grounded         actual base files
+                          search/replace edits;   
+                          create a patch in an    
+                          isolated Git worktree   
+
+  5\. Repair              Run compile and test    Corrected candidate or
+                          checks; feed exact      rejection
+                          errors back for bounded 
+                          repair                  
+
+  6\. Gate                Check patch             Deterministic
+                          applicability, baseline accept/reject decision
+                          feature failure, oracle 
+                          feature success, and    
+                          regression stability    
+
+  7\. Mutate              Perturb operators,      Test-strength evidence
+                          constants, and boolean  
+                          logic in added code     
+
+  8\. Package             Generate Harbor         Harbor task package
+                          metadata, environment,  
+                          solution, and test      
+                          files                   
+
+  9\. Validate & publish  Run Docker CI and       Downloadable packages
+                          expose tasks through    and evidence
+                          the workbench           
+  -----------------------------------------------------------------------
+
+**Core acceptance contract**
+
+-   `nop` reward must be `0.0`: the feature tests must fail on the
+    unmodified baseline.
+-   `oracle` reward must be `1.0`: the reference solution must pass the
+    feature tests and regression suite.
+-   Existing regression tests must remain green.
+-   Mutation testing measures whether feature tests detect deliberately
+    broken variants.
+
+------------------------------------------------------------------------
+
+## 3. Key Engineering Innovations
+
+### 3.1 Closed-loop, source-grounded task generation
+
+**Implementation:** `factory/self_repair.py`
+
+Raw unified diffs from language models can fail because generated line
+numbers or patch context do not match the repository. The project
+records an example of this failure in
+`evidence/live_llm_proposer_proof.md`.
+
+The self-repair pipeline instead:
+
+1.  Reads the actual target source files from the pinned checkout.
+2.  Requests verbatim search/replace blocks from the model.
+3.  Synthesizes a patch using `git diff` inside an isolated Git
+    worktree.
+4.  Runs `py_compile`, baseline feature tests (`nop`),
+    reference-solution tests (`oracle`), and regression checks.
+5.  Sends exact pytest tracebacks back to the model for up to three
+    repair rounds.
+6.  Exports a Harbor package only when the deterministic gate accepts
+    it.
+
+### 3.2 Empirically measured test contracts
+
+**Implementation:** `factory/pytest_report.py`
+
+The factory does not rely solely on manually assembled test-node lists.
+It executes pytest with a custom JSON reporting plugin to measure:
+
+-   `fail_to_pass.json`: tests that represent the new feature and should
+    fail before the fix.
+-   `pass_to_pass.json`: existing regression tests that should continue
+    passing.
+
+The baseline suite is run twice to filter flaky results, and the
+reference patch is then tested against the measured contract.
+
+### 3.3 Anti-tamper grading harness
+
+**Implementation:** `tests/test.sh`, `factory/grade.py`
+
+Before evaluation, the test runner restores the test directory to the
+pinned base commit:
+
+``` bash
+git checkout -q "$BASE_COMMIT" -- tests
+git clean -fdq -- tests
+```
+
+This prevents an evaluated agent from modifying existing tests to
+manipulate its score. The grader applies the Harbor reward contract:
+
+-   `0.0` when a regression test fails.
+-   `1.0` when all feature and regression tests pass.
+-   Otherwise, the passed-feature fraction is used.
+
+### 3.4 Token-level reference-patch mutation testing
+
+**Implementation:** `factory/core.py`
+
+The mutation engine alters operators, constants, and boolean logic
+(`not` / `is`) on lines introduced by the reference patch, then reruns
+the feature tests against each mutant.
+
+During development, mutation testing exposed weak assertions that were
+subsequently strengthened. The shipped task set achieved **42/42 mutants
+killed**.
+
+### 3.5 Hardened cloud evaluation sandbox
+
+**Implementation:** `web/app.py`
+
+In the deployed Render container, `GEMINI_API_KEY` and `GROQ_API_KEY`
+are removed from `os.environ` at startup and retained in in-memory
+storage. This is intended to prevent untrusted candidate patches
+executed by pytest subprocesses from reading provider credentials.
+
+Candidate patches are restricted to `src/` paths and executed in
+ephemeral Git worktree checkouts.
+
+------------------------------------------------------------------------
+
+## 4. Technology Stack
+
+  -----------------------------------------------------------------------
+  Area                    Technology              Role
+  ----------------------- ----------------------- -----------------------
+  Core language           Python 3.12             Factory, analyzer,
+                                                  orchestration, mutation
+                                                  engine, and grader
+
+  Benchmark interface     Harbor CLI 0.25.0       Task packaging,
+                                                  linting, and execution
+
+  Target codebase         `pallets/click` v8.5.1  Pinned Python
+                                                  repository under test
+
+  Test framework          pytest 9.2.0            Feature and regression
+                                                  test execution
+
+  Version control         Git                     Pinned commits,
+                                                  isolated worktrees,
+                                                  patch synthesis, and
+                                                  test restoration
+
+  Containers              Docker ·                Reproducible Linux task
+                          `python:3.12-slim`      execution
+
+  CI                      GitHub Actions          Parallel Harbor Docker
+                                                  validation
+
+  Web backend             FastAPI                 Live evaluation
+                                                  workbench and REST API
+
+  Web frontend            HTML, CSS, JavaScript   Five-tab developer
+                                                  console
+
+  Cloud hosting           Render                  Production Docker web
+                                                  service
+
+  LLM providers           Google Gemini and Groq  Live task proposal and
+                                                  repair
+  -----------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+## 5. Validated Harbor Task Packages
+
+All five shipped tasks use the same pinned base commit:
+
+``` text
+cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+```
+
+Each task introduces a feature verified as absent from the base revision
+and targets a distinct behavioral mechanism.
+
+### Task matrix
+
+  ----------------------------------------------------------------------------------------------------------------------
+  Task ID                   Target area            Feature introduced      Feature Regression tests     Mutants Harbor
+                                                                             tests                       killed Docker
+                                                                                                                CI
+  ------------------------- ---------------------- ------------------- ----------- ---------------- ----------- --------
+  `duration-type`           `src/click/types.py`   `click.DURATION`             28            2,373       15/15 PASS
+                                                   parameter type;                                              
+                                                   parses values such                                           
+                                                   as `1h30m` into                                              
+                                                   `timedelta`, with                                            
+                                                   bounds and error                                             
+                                                   handling                                                     
+
+  `option-conflicts-with`   `src/click/core.py` ·  Mutually exclusive           13            2,373         7/7 PASS
+                            `Option`               `conflicts_with`                                             
+                                                   option rules and                                             
+                                                   CLI conflict                                                 
+                                                   semantics                                                    
+
+  `group-aliases`           `src/click/core.py` ·  Multi-alias                  10            2,374         5/5 PASS
+                            `Group`                subcommand routing,                                          
+                                                   lookup precedence,                                           
+                                                   help output, and                                             
+                                                   canonical                                                    
+                                                   `info_name`                                                  
+
+  `group-default-command`   `src/click/core.py` ·  Fallback                     10            2,374       10/10 PASS
+                            `Group`                `default_command`                                            
+                                                   execution; rejects                                           
+                                                   use with                                                     
+                                                   `chain=True`                                                 
+
+  `echo-json`               `src/click/utils.py`   `click.echo_json`            12            2,373         5/5 PASS
+                                                   keyword-only                                                 
+                                                   structured JSON                                              
+                                                   output helper                                                
+                                                   (`indent`,                                                   
+                                                   `sort_keys`, `err`)                                          
+
+  **Aggregate**             **4 core modules**     **5 distinct             **73**   **2,373--2,374   **42/42** **5/5
+                                                   feature behaviors**                   per task**             PASS**
+  ----------------------------------------------------------------------------------------------------------------------
+
+### Validation reward contract
+
+  Task                        `nop` reward (expected 0.0)   `oracle` reward (expected 1.0)
+  ------------------------- ----------------------------- --------------------------------
+  `duration-type`                                     0.0                              1.0
+  `echo-json`                                         0.0                              1.0
+  `group-aliases`                                     0.0                              1.0
+  `group-default-command`                             0.0                              1.0
+  `option-conflicts-with`                             0.0                              1.0
+
+**Overall evidence:** all five packages passed official Harbor Docker
+CI; the reference patches achieved the expected oracle reward; the no-op
+baseline achieved the expected zero reward; and 42/42 generated mutants
+were killed.
+
+Detailed reports are stored in `evidence/validation_report.md` and
+`evidence/validation_report.json`.
+
+### Harbor task package structure
+
+Each task is self-contained. A representative package looks like this:
+
+``` text
+tasks/duration-type/
+├── instruction.md
+├── task.toml
+├── environment/
+│   └── Dockerfile
+├── solution/
+│   ├── solve.sh
+│   └── solution.patch
+└── tests/
+    ├── base_commit.txt
+    ├── fail_to_pass.json
+    ├── pass_to_pass.json
+    ├── test_task_duration_type.py
+    ├── pytest_report.py
+    ├── grade.py
+    └── test.sh
+```
+
+  -----------------------------------------------------------------------
+  File                                Purpose
+  ----------------------------------- -----------------------------------
+  `instruction.md`                    Problem specification presented to
+                                      the evaluated agent
+
+  `task.toml`                         Harbor metadata, schema version,
+                                      base commit, and timeouts
+
+  `environment/Dockerfile`            Reproducible task environment
+
+  `solution/solve.sh`                 Oracle/reference solution
+                                      entrypoint
+
+  `solution/solution.patch`           Ground-truth implementation patch
+
+  `tests/base_commit.txt`             Pinned 40-character commit SHA
+
+  `tests/fail_to_pass.json`           Measured feature test node IDs
+
+  `tests/pass_to_pass.json`           Measured regression test node IDs
+
+  `tests/test_task_*.py`              Feature-specific pytest suite
+
+  `tests/pytest_report.py`            Pytest result and import-origin
+                                      reporting
+
+  `tests/grade.py`                    Deterministic Harbor reward
+                                      calculation
+
+  `tests/test.sh`                     Container test runner and
+                                      anti-tamper reset
+  -----------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+## 6. Live Evaluation Workbench
+
+The workbench is deployed as a Docker service on Render:
+
+**https://click-task-factory.onrender.com**
+
+Health check: `GET /api/health`
+
+### Workbench capabilities
+
+  -----------------------------------------------------------------------
+  Tab / area                          Capabilities
+  ----------------------------------- -----------------------------------
+  **Overview**                        Live container status, pinned
+                                      commit metadata, GitHub Actions
+                                      links, and the five-task validation
+                                      matrix
+
+  **Task Inspector & Runner**         Inspect package files; execute
+                                      `nop`, `oracle`, or mutation
+                                      verification in isolated worktrees;
+                                      download Harbor `.zip` packages
+
+  **Patch Grader**                    Grade preset or custom unified
+                                      diffs using the Harbor reward
+                                      engine
+
+  **Architecture & Scope**            Inspect the live AST API map and
+                                      compare the initial LLM proposal
+                                      rejection with the later
+                                      self-repair design
+
+  **Live Task Factory**               Select a Click module, provide a
+                                      feature prompt, run live generation
+                                      and bounded self-repair, and export
+                                      a Harbor package
+  -----------------------------------------------------------------------
+
+### REST API
+
+  --------------------------------------------------------------------------
+  Method & endpoint                      Description
+  -------------------------------------- -----------------------------------
+  `GET /api/health`                      Container health, pinned commit
+                                         SHA, active task count, CI links,
+                                         and key availability
+
+  `GET /api/tasks`                       Lists the five validated tasks and
+                                         their test/mutation metadata
+
+  `GET /api/tasks/{tid}/files`           Returns task files, including
+                                         instructions, metadata, Dockerfile,
+                                         patch, and tests
+
+  `GET /api/tasks/{tid}/download`        Downloads a Harbor v0.25.0 ZIP
+                                         archive
+
+  `POST /api/tasks/{tid}/run?mode=...`   Runs `nop`, `oracle`, or `mutate`
+                                         verification in an isolated
+                                         worktree
+
+  `POST /api/sandbox/evaluate`           Applies and grades a candidate
+                                         unified diff against `src/`
+
+  `POST /api/generate/live`              Runs live LLM generation, bounded
+                                         self-repair, and Harbor ZIP caching
+
+  `GET /api/analyzer`                    Returns the AST-derived API map:
+                                         148 public symbols, 17 modules, and
+                                         21 test files
+  --------------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+## 7. Local Setup & Execution
+
+### Prerequisites
+
+-   Python 3.12+
+-   Git
+-   Docker (required for local Harbor Docker execution)
+-   Provider API keys only if you want to use live LLM proposal and
+    repair
+
+### A. Windows · PowerShell
+
+``` powershell
+# 1. Clone the factory repository
+git clone https://github.com/ajx1tech/click-task-factory.git
+cd click-task-factory
+
+# 2. Create and activate a virtual environment
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# 3. Install dependencies
+pip install -r requirements.txt -r requirements-web.txt "harbor==0.25.*"
 pytest
 
-# 3. Clone pallets/click at the exact pinned base commit (8.5.1)
+# 4. Clone Click and check out the exact baseline
+git clone https://github.com/pallets/click.git click
+git -C click checkout cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+pip install -e ./click
 
-git clone <https://github.com/pallets/click.git> click git -C click
-checkout cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 pip install -e ./click
+# 5. Run the demo walkthrough
+.\scripts\demo.ps1
+```
 
-# 4. Run the CLI demo walkthrough
+To launch the local workbench, create a `.env` file in the repository
+root with your own provider keys:
 
-.`\scripts`{=tex}`\demo`{=tex}.ps1
+``` dotenv
+GEMINI_API_KEY=your_gemini_key
+GROQ_API_KEY=your_groq_key
+```
 
-# 5. (Optional) Configure API keys in .env (gitignored) and launch the local Evaluation Workbench
+Then start the web application:
 
-Set-Content -Path ..env -Value
-"GEMINI_API_KEY=your_gemini_key\`nGROQ_API_KEY=your_groq_key" uvicorn
-web.app:app --host 127.0.0.1 --port 7860 \# Open <http://127.0.0.1:7860>
-B. Linux / macOS (Bash)Bash# 1. Clone and bootstrap environment (clones
-click @ cf19179e, creates .venv, installs harbor==0.25.\*) git clone
-<https://github.com/ajx1tech/click-task-factory.git> cd
-click-task-factory bash scripts/setup.sh source .venv/bin/activate
+``` powershell
+uvicorn web.app:app --host 127.0.0.1 --port 7860
+```
 
-# 2. Run full factory generation, validation, and token-level mutation suite (\~2 min)
+Open http://127.0.0.1:7860 in your browser.
 
+### B. Linux / macOS · Bash
+
+``` bash
+# 1. Clone and bootstrap the environment
+git clone https://github.com/ajx1tech/click-task-factory.git
+cd click-task-factory
+bash scripts/setup.sh
+source .venv/bin/activate
+
+# 2. Run generation, validation, and mutation testing
 bash scripts/run_all.sh
 
-# 3. Run official Harbor v0.25.0 lint and Docker nop/oracle validation
+# 3. Run Harbor lint and Docker nop/oracle validation
+harbor lint --ignore shared-verifier tasks/*
+bash scripts/harbor_validate.sh
 
-harbor lint --ignore shared-verifier tasks/\* bash
-scripts/harbor_validate.sh
+# 4. Launch the local Evaluation Workbench
+pip install -r requirements-web.txt
+uvicorn web.app:app --host 0.0.0.0 --port 7860
+```
 
-# 4. Launch the Evaluation Workbench locally
+The official GitHub Actions workflow also runs Harbor validation in
+Linux Docker containers on pushes and pull requests.
 
-pip install -r requirements-web.txt uvicorn web.app:app --host 0.0.0.0
---port 7860 8. Repository LayoutPlaintextclick-task-factory/ ├──
-.github/workflows/harbor-validate.yml \# Parallel 5-job Linux Docker
-Harbor v0.25.0 CI ├── catalog/ \# Curated feature specifications,
-patches, and tests ├── docs/ \# TECHNICAL.md, ROADMAP.md, and
-SUBMISSION_FORM.md ├── evidence/ \# validation_report.md/.json &
-live_llm_proposer_proof.md/.json ├── factory/ │ ├── analyze.py \# Public
-API & test-file AST scanner │ ├── cli.py \# CLI entrypoint (analyze,
-propose, generate, validate, all) │ ├── core.py \# Git worktree runner,
-validity gate, packager & mutation tester │ ├── grade.py \#
-Deterministic Harbor reward grader │ ├── propose.py \# CLI task proposer
-(REST + offline stub replay) │ ├── pytest_report.py \# Pytest JSON
-reporting & import-path verification plugin │ └── self_repair.py \#
-Closed-loop search/replace generator + traceback repair loop ├──
-scripts/ \# setup.sh, run_all.sh, harbor_validate.sh, demo.ps1, demo.sh
-├── tasks/ \# 5 validated Harbor v0.25.0 task packages ├── web/ │ ├──
-app.py \# FastAPI workbench backend (Render Docker entrypoint) │ └──
-static/index.html \# 5-tab dark-mode developer console ├── Dockerfile \#
-Production container image for Render deployment ├── requirements.txt \#
-Core CLI dependencies └── requirements-web.txt \# Web workbench
-dependencies 9. Honest Limitations & Engineering
-Trade-OffsCatalog-Seeded vs. Live-Generated Tasks: The 5 shipped
-packages in tasks/ were authored with AI assistance, committed to
-catalog/, and validated end-to-end through both local mutation testing
-(42/42 killed) and GitHub Actions Harbor Docker CI (5/5 PASS). Live
-on-demand task generation is implemented in factory/self_repair.py and
-exposed in the Live Task Factory tab, subject to external LLM API
-availability and free-tier rate limits.Pager Tests Excluded from
-Regression Suite: tests/test_utils/test_echo_via_pager.py is excluded
-from pass_to_pass.json because it requires an interactive host less
-binary unavailable in minimal container images.Windows vs. Linux Test
-Parity: On native Windows hosts, 49 POSIX/MSYS2-dependent tests in
-tests/test_termui.py skip/fail due to terminal emulation differences;
-full Linux regression verification (2,373--2,374 tests) executes inside
-Docker via GitHub Actions CI and the Render Linux container.Token-Level
-Mutation Scope: Mutation testing perturbs operators, constants, and
-boolean checks on lines added by solution.patch---providing a strong
-empirical test-quality signal rather than formal verification.Target
-Repository Scope: The shipped Dockerfile and test-runner templates
-target pallets/click (Python / pytest); extending the factory to
-colinhacks/zod (TypeScript / vitest) and open-source-parsers/jsoncpp
-(C++ / ctest) requires adding language-specific runner templates.10.
-Transparency Declaration (Tools & Models Used)Runtime & Infrastructure:
-Python 3.12, pytest 9.2.0, Git, Harbor CLI 0.25.0, Docker
-(python:3.12-slim), GitHub Actions (ubuntu-latest), and Render (Docker
-Web Service).Development Assistance: Antigravity IDE with Gemini and
-Claude models was used for codebase scaffolding, Harbor v0.25.0 schema
-auditing, and test hardening.Live Pipeline Models:
-factory/self_repair.py and factory/propose.py call Google Gemini
-(gemini-3.5-flash-lite, gemini-3.6-flash, gemini-3.1-flash-lite,
-gemini-3.8-flash) and Groq (openai/gpt-oss-120b, openai/gpt-oss-20b)
-REST APIs via environment variables (GEMINI_API_KEY, GROQ_API_KEY). No
-credentials are stored in the repository.
+------------------------------------------------------------------------
+
+## 8. Repository Layout
+
+``` text
+click-task-factory/
+├── .github/
+│   └── workflows/
+│       └── harbor-validate.yml   # Parallel Linux Docker Harbor CI
+├── catalog/                      # Curated feature specifications, patches, tests
+├── docs/                          # TECHNICAL.md, ROADMAP.md, SUBMISSION_FORM.md
+├── evidence/                      # Validation reports and live LLM proof
+├── factory/
+│   ├── analyze.py                 # Public API and test-file AST scanner
+│   ├── cli.py                     # CLI: analyze, propose, generate, validate, all
+│   ├── core.py                    # Worktree runner, validity gate, packager, mutator
+│   ├── grade.py                   # Deterministic Harbor reward grader
+│   ├── propose.py                 # LLM task proposer and offline stub replay
+│   ├── pytest_report.py           # JSON test reporting and import-path checks
+│   └── self_repair.py             # Search/replace synthesis and traceback repair
+├── scripts/
+│   ├── setup.sh
+│   ├── run_all.sh
+│   ├── harbor_validate.sh
+│   ├── demo.ps1
+│   └── demo.sh
+├── tasks/                         # Five validated Harbor task packages
+├── web/
+│   ├── app.py                     # FastAPI workbench backend
+│   └── static/
+│       └── index.html             # Five-tab developer console
+├── Dockerfile                     # Render production container
+├── requirements.txt               # Core CLI dependencies
+└── requirements-web.txt           # Web workbench dependencies
+```
+
+------------------------------------------------------------------------
+
+## 9. Evidence & Reproducibility
+
+The repository includes evidence artifacts for the validation and
+live-proposal workflows:
+
+  -----------------------------------------------------------------------------
+  Artifact                                  What it demonstrates
+  ----------------------------------------- -----------------------------------
+  `evidence/validation_report.md`           Per-task no-op/oracle rewards,
+                                            feature and regression test counts,
+                                            and mutation results
+
+  `evidence/validation_report.json`         Machine-readable validation report
+
+  `evidence/live_llm_proposer_proof.md`     Live Gemini proposal, generated
+                                            instruction and patch, and
+                                            deterministic gate result
+
+  `evidence/live_llm_proposer_proof.json`   Machine-readable live proposer
+                                            evidence
+
+  `.github/workflows/harbor-validate.yml`   Official Linux Docker validation
+                                            workflow
+  -----------------------------------------------------------------------------
+
+### Live Gemini proposer proof
+
+The recorded live proposal used the Gemini provider chain and proposed a
+new task, `help-formatter-sections`, for Click's `HelpFormatter`. The
+deterministic gate rejected the candidate because the generated patch
+did not apply to the pinned source and the generated test contained a
+Python syntax error.
+
+This is an important part of the proof: the LLM proposal was not
+accepted merely because it was generated. The deterministic gate
+prevented an invalid task from entering the shipped `tasks/` set.
+
+See
+[`evidence/live_llm_proposer_proof.md`](evidence/live_llm_proposer_proof.md)
+for the full proposal and exact failure output.
+
+------------------------------------------------------------------------
+
+## 10. Honest Limitations & Engineering Trade-offs
+
+-   **Catalog-seeded versus live-generated tasks:** The five shipped
+    packages were authored with AI assistance, committed to `catalog/`,
+    and validated end-to-end. Live on-demand generation is implemented
+    in `factory/self_repair.py` and exposed in the Live Task Factory
+    tab; it depends on external LLM availability and provider rate
+    limits.
+-   **Pager test exclusion:** `tests/test_utils/test_echo_via_pager.py`
+    is excluded from the regression list because it requires an
+    interactive host `less` binary that is unavailable in minimal
+    container images.
+-   **Windows/Linux test parity:** On native Windows, 49
+    POSIX/MSYS2-dependent tests in `tests/test_termui.py` may skip or
+    fail because of terminal emulation differences. Full Linux
+    regression validation (2,373--2,374 tests) runs in Docker through
+    GitHub Actions and the Render Linux container.
+-   **Mutation-testing scope:** Mutation testing changes operators,
+    constants, and boolean checks on lines added by `solution.patch`. It
+    provides an empirical test-quality signal; it is not a formal proof
+    of correctness.
+-   **Target repository scope:** The shipped Dockerfile and test-runner
+    templates target Python/pytest projects, specifically
+    `pallets/click`. Supporting repositories such as `colinhacks/zod`
+    (TypeScript/vitest) or `open-source-parsers/jsoncpp` (C++/ctest)
+    would require language-specific runner templates.
+
+------------------------------------------------------------------------
+
+## 11. Tools, Models & Transparency
+
+### Runtime and infrastructure
+
+-   Python 3.12
+-   pytest 9.2.0
+-   Git
+-   Harbor CLI 0.25.0
+-   Docker (`python:3.12-slim`)
+-   GitHub Actions (`ubuntu-latest`)
+-   Render Docker Web Service
+
+### Development assistance
+
+Antigravity IDE with Gemini and Claude models was used for codebase
+scaffolding, Harbor v0.25.0 schema auditing, and test hardening.
+
+### Live pipeline model providers
+
+The proposal and self-repair pipeline can call Google Gemini models:
+
+-   `gemini-3.5-flash-lite`
+-   `gemini-3.6-flash`
+-   `gemini-3.1-flash-lite`
+-   `gemini-3.8-flash`
+
+It can also call Groq-hosted models:
+
+-   `openai/gpt-oss-120b`
+-   `openai/gpt-oss-20b`
+
+Provider access is configured through `GEMINI_API_KEY` and
+`GROQ_API_KEY`. **API credentials are not stored in the repository.**
+
+------------------------------------------------------------------------
+
+## License
+
+The target `pallets/click` codebase is identified as BSD-3-Clause in the
+task metadata. Refer to the repository's own license files for the
+licensing terms applicable to this project and its generated artifacts.
