@@ -79,3 +79,15 @@ before grading (anti-tampering).
 
 Python 3.12, pytest, git, Harbor 0.25.x, Docker; Antigravity IDE with Gemini (development assistance), Claude (task
 authoring assistance). Optional pipeline LLM calls: Anthropic / Gemini REST APIs via env keys.
+
+## Live Evaluation Workbench
+
+`web/` is a FastAPI app that runs the real gate on demand (git worktree + pytest + `tests/grade.py`):
+inspect any task, run nop / oracle / mutation attack, download the Harbor `.zip`, and grade any candidate patch.
+
+```bash
+pip install -r requirements-web.txt && git clone https://github.com/pallets/click click && git -C click checkout cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 && pip install -e ./click
+uvicorn web.app:app --port 7860
+```
+Deployed with the root `Dockerfile` on Hugging Face Spaces (Docker SDK). API keys are removed from the process
+environment at start-up so patches graded in the sandbox cannot read them.

@@ -1,0 +1,7 @@
+click/
+.work/
+.git/
+.venv/
+__pycache__/
+.env
+harbor_out/
